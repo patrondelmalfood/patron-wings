@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- PDM MOZA ULTRA RAPIDA: AUTOCOMPLETE + CATEGORIAS HORIZONTALES 2026-08 -->
 <!-- PDM MOZA RAPIDA: BUSCADOR + STEPPER + NUEVO PEDIDO + ENTREGA SEGURA 2026-08 -->
 <!-- PDM SHARE VERSION: 2026-08-20-CAPTION-FIX -->
 <!-- PDM SHARE VERSION: 2026-08-20-NARROW-SPACING -->
@@ -1850,6 +1851,249 @@ body{
   .menu-qty-stepper input{width:31px !important;font-size:13px !important}
 }
 
+
+
+/* =========================================================
+   MOZA ULTRA RAPIDA V2
+   - sugerencias inmediatas debajo del buscador
+   - agregar desde la sugerencia sin bajar por la carta
+   - categorias en UNA sola fila horizontal
+   ========================================================= */
+.moza-fast-tools{
+  overflow:visible !important;
+}
+.moza-fast-tools .app-category-list{
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:6px !important;
+  margin:2px 0 0 !important;
+  padding:2px 0 4px !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  scrollbar-width:none !important;
+  -webkit-overflow-scrolling:touch;
+}
+.moza-fast-tools .app-category-list::-webkit-scrollbar{display:none !important;}
+.moza-fast-tools .app-category-card{
+  flex:0 0 auto !important;
+  width:auto !important;
+  min-height:32px !important;
+  padding:6px 10px !important;
+  margin:0 !important;
+  border-radius:999px !important;
+}
+.moza-fast-tools .app-category-card span{
+  font-size:10px !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+}
+.moza-fast-tools .app-category-card img,
+.moza-fast-tools .app-category-card b{display:none !important;}
+.product-search-status{
+  margin:4px 2px 3px 34px !important;
+  min-height:12px !important;
+  font-size:9px !important;
+}
+
+.search-suggestions{
+  display:none;
+  position:absolute;
+  left:6px;
+  right:6px;
+  top:48px;
+  z-index:130;
+  max-height:min(62vh,520px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border:1px solid rgba(250,204,21,.68);
+  border-radius:14px;
+  background:#05070d;
+  box-shadow:0 16px 38px rgba(0,0,0,.72),0 0 0 1px rgba(250,204,21,.10);
+  padding:5px;
+}
+.search-suggestions.open{display:block;}
+.search-suggestion-empty{
+  padding:14px 10px;
+  text-align:center;
+  color:#cbd5e1;
+  font-size:12px;
+}
+.search-result-card{
+  border:1px solid rgba(148,163,184,.22);
+  border-radius:12px;
+  background:#0a0e17;
+  padding:8px;
+  margin-bottom:5px;
+}
+.search-result-card:last-child{margin-bottom:0;}
+.search-result-head{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  align-items:start;
+}
+.search-result-name{
+  color:#fff;
+  font-size:12px;
+  font-weight:900;
+  line-height:1.15;
+}
+.search-result-section{
+  display:block;
+  margin-top:2px;
+  color:#94a3b8;
+  font-size:8.5px;
+  font-weight:700;
+}
+.search-result-price{
+  color:#facc15;
+  font-size:13px;
+  font-weight:900;
+  white-space:nowrap;
+}
+.search-result-desc{
+  margin:4px 0 6px;
+  color:#cbd5e1;
+  font-size:9px;
+  line-height:1.15;
+}
+.search-result-controls{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.search-qty{
+  display:grid;
+  grid-template-columns:29px 31px 29px;
+  gap:2px;
+  align-items:center;
+  border:1px solid rgba(250,204,21,.30);
+  border-radius:999px;
+  padding:2px;
+  background:#020617;
+}
+.search-qty button{
+  width:29px;
+  height:29px;
+  padding:0 !important;
+  border-radius:50% !important;
+  background:#1e293b !important;
+  color:#fff !important;
+  font-size:16px !important;
+}
+.search-qty span{
+  min-width:31px;
+  text-align:center;
+  color:#fff;
+  font-size:12px;
+  font-weight:900;
+}
+.search-add-btn{
+  min-height:34px !important;
+  padding:7px 11px !important;
+  border-radius:10px !important;
+  background:#facc15 !important;
+  color:#111 !important;
+  font-size:10.5px !important;
+  font-weight:900 !important;
+}
+.search-add-btn.added{
+  background:#22c55e !important;
+  color:#052e16 !important;
+}
+.search-config{
+  margin-top:6px;
+  padding-top:6px;
+  border-top:1px solid rgba(148,163,184,.18);
+}
+.search-config-title{
+  margin-bottom:4px;
+  color:#fde68a;
+  font-size:9px;
+  font-weight:900;
+}
+.search-chip-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+}
+.search-chip{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:5px 7px;
+  border:1px solid rgba(148,163,184,.28);
+  border-radius:999px;
+  background:#111827;
+  color:#e5e7eb;
+  font-size:8.5px;
+  font-weight:800;
+  cursor:pointer;
+}
+.search-chip input{
+  width:13px !important;
+  height:13px !important;
+  margin:0 !important;
+  accent-color:#facc15;
+}
+.search-chip:has(input:checked){
+  border-color:#facc15;
+  background:rgba(250,204,21,.13);
+  color:#fff;
+}
+.search-config select{
+  width:100%;
+  min-height:34px;
+  padding:7px 8px !important;
+  border-radius:9px !important;
+  border:1px solid rgba(250,204,21,.35) !important;
+  background:#020617 !important;
+  color:#fff !important;
+  font-size:10px !important;
+}
+.search-added-toast{
+  display:none;
+  position:absolute;
+  left:50%;
+  top:48px;
+  transform:translateX(-50%);
+  z-index:150;
+  width:max-content;
+  max-width:calc(100% - 20px);
+  padding:7px 11px;
+  border-radius:999px;
+  background:#22c55e;
+  color:#052e16;
+  box-shadow:0 8px 20px rgba(0,0,0,.45);
+  font-size:10px;
+  font-weight:900;
+  text-align:center;
+}
+.search-added-toast.show{display:block;}
+
+@media(max-width:700px){
+  .moza-fast-tools{padding:6px !important;}
+  .search-suggestions{
+    left:4px;
+    right:4px;
+    top:44px;
+    max-height:58vh;
+    border-radius:12px;
+  }
+  .search-result-card{padding:7px;}
+  .search-result-name{font-size:11.5px;}
+  .search-result-price{font-size:12px;}
+  .search-result-desc{font-size:8.5px;}
+  .moza-fast-tools .app-category-card{padding:6px 9px !important;}
+  .moza-fast-tools .app-category-card span{font-size:9.5px !important;}
+}
+
 </style>
 </head>
 
@@ -1913,7 +2157,9 @@ body{
         <input type="search" id="product-search" placeholder="Buscar: royal, 8 alitas, coca, sicario..." autocomplete="off">
         <button type="button" id="btn-clear-search" class="moza-search-clear">✕</button>
       </div>
-      <div id="product-search-status" class="product-search-status">Escribe para encontrar un producto rápido.</div>
+      <div id="product-search-status" class="product-search-status">Escribe una letra y elige el producto abajo.</div>
+      <div id="search-suggestions" class="search-suggestions" aria-live="polite"></div>
+      <div id="search-added-toast" class="search-added-toast" aria-live="polite"></div>
 
       <section class="app-category-list">
 
@@ -2437,6 +2683,8 @@ const productSearch = document.getElementById("product-search");
 const btnClearSearch = document.getElementById("btn-clear-search");
 const productSearchStatus = document.getElementById("product-search-status");
 const mozaFastTools = document.getElementById("moza-fast-tools");
+const searchSuggestions = document.getElementById("search-suggestions");
+const searchAddedToast = document.getElementById("search-added-toast");
 
 function renderMenu(){
   if (!menuContainer) return;
@@ -2535,6 +2783,7 @@ function normalizeSearchText(v){
 }
 
 function clearSearchVisual(){
+  // Ya no filtramos la carta de abajo. El buscador usa un desplegable flotante.
   document.querySelectorAll(".item-card").forEach(card=>{
     card.classList.remove("search-hidden","search-match");
   });
@@ -2543,35 +2792,267 @@ function clearSearchVisual(){
   });
 }
 
-function applyProductSearch(){
-  const q = normalizeSearchText(productSearch?.value || "");
-  clearSearchVisual();
+function getSearchCatalog(){
+  const rows=[];
+  let group="";
+  SECTIONS.forEach(section=>{
+    if(section.anchorId) group=section.anchorId;
+    (section.items || []).forEach(item=>{
+      const nameText=normalizeSearchText(item.name);
+      const allText=normalizeSearchText(`${item.name} ${item.desc || ""} ${section.name || ""}`);
+      rows.push({section,item,group,nameText,allText});
+    });
+  });
+  return rows;
+}
 
-  if(!q){
-    if(productSearchStatus) productSearchStatus.textContent = "Escribe para encontrar un producto rápido.";
-    showOnlyCategory(CURRENT_CATEGORY_GROUP || "combos", false);
+function searchCatalog(q){
+  const nq=normalizeSearchText(q);
+  if(!nq) return [];
+  return getSearchCatalog()
+    .map(row=>{
+      let rank=99;
+      if(row.nameText.startsWith(nq)) rank=0;
+      else if(row.nameText.split(/\\s+/).some(w=>w.startsWith(nq))) rank=1;
+      else if(row.nameText.includes(nq)) rank=2;
+      else if(row.allText.includes(nq)) rank=3;
+      return {...row,rank};
+    })
+    .filter(row=>row.rank<99)
+    .sort((a,b)=>a.rank-b.rank || a.item.name.localeCompare(b.item.name,"es"))
+    .slice(0,10);
+}
+
+function closeSearchSuggestions(){
+  if(searchSuggestions){
+    searchSuggestions.classList.remove("open");
+    searchSuggestions.innerHTML="";
+  }
+}
+
+function showSearchToast(text){
+  if(!searchAddedToast) return;
+  searchAddedToast.textContent=text;
+  searchAddedToast.classList.add("show");
+  clearTimeout(showSearchToast._t);
+  showSearchToast._t=setTimeout(()=>searchAddedToast.classList.remove("show"),1200);
+}
+
+function resultSectionLabel(section){
+  return String(section?.name || "")
+    .replace(/[🔥🍗🍔🌯🗼➕🥤]/gu,"")
+    .trim();
+}
+
+function buildSearchSauceConfig(section,item,card){
+  const mode=item.sauceMode || section.sauceMode;
+  if(mode === "multi"){
+    const max=getSauceMaxForItemName(item.name);
+    const box=document.createElement("div");
+    box.className="search-config";
+    box.innerHTML=`<div class="search-config-title">Salsas (máx. ${max})</div>`;
+    const row=document.createElement("div");
+    row.className="search-chip-row";
+
+    const none=document.createElement("label");
+    none.className="search-chip";
+    none.innerHTML='<input type="checkbox" data-search-none> Sin salsa';
+    row.appendChild(none);
+
+    SAUCES.forEach(s=>{
+      const lab=document.createElement("label");
+      lab.className="search-chip";
+      lab.innerHTML=`<input type="checkbox" data-search-sauce value="${s}"> ${s.replace("Salsa ","")}`;
+      row.appendChild(lab);
+    });
+
+    const apart=document.createElement("label");
+    apart.className="search-chip";
+    apart.innerHTML='<input type="checkbox" data-search-apart> Aparte';
+    row.appendChild(apart);
+
+    row.addEventListener("change",e=>{
+      const noneCb=card.querySelector('[data-search-none]');
+      const sauceCbs=Array.from(card.querySelectorAll('[data-search-sauce]'));
+      if(e.target === noneCb && noneCb.checked){
+        sauceCbs.forEach(cb=>cb.checked=false);
+        const apartCb=card.querySelector('[data-search-apart]');
+        if(apartCb) apartCb.checked=false;
+      }
+      if(sauceCbs.includes(e.target) && e.target.checked && noneCb){
+        noneCb.checked=false;
+      }
+      const checked=sauceCbs.filter(cb=>cb.checked);
+      if(checked.length>max){
+        e.target.checked=false;
+        showSearchToast(`Máximo ${max} salsas`);
+      }
+    });
+    box.appendChild(row);
+    return box;
+  }
+
+  if(mode === "single"){
+    const box=document.createElement("div");
+    box.className="search-config";
+    box.innerHTML='<div class="search-config-title">Elige salsa</div>';
+    const sel=document.createElement("select");
+    sel.dataset.searchSingle="1";
+    sel.innerHTML='<option value="">Selecciona salsa</option><option value="SIN_SALSA">Sin salsa</option>';
+    SAUCES.forEach(s=>{
+      const o=document.createElement("option");
+      o.value=s;
+      o.textContent=s.replace("Salsa ","");
+      sel.appendChild(o);
+    });
+    box.appendChild(sel);
+    return box;
+  }
+  return null;
+}
+
+function buildSearchBrandConfig(item){
+  if(![35,42,37].includes(Number(item.id))) return null;
+  const box=document.createElement("div");
+  box.className="search-config";
+  box.innerHTML=`<div class="search-config-title">${item.id === 42 ? "Vidrio" : (item.id === 37 ? "1L" : "Marca")}</div>`;
+  const sel=document.createElement("select");
+  sel.dataset.searchBrand="1";
+  sel.innerHTML=`<option value="">${item.id === 37 ? "Inka o Coca" : "Coca o Inka"}</option>`;
+  (item.id === 37 ? ["Inka Kola","Coca-Cola"] : ["Coca-Cola","Inka Kola"]).forEach(v=>{
+    const o=document.createElement("option");
+    o.value=v;
+    o.textContent=v;
+    sel.appendChild(o);
+  });
+  box.appendChild(sel);
+  return box;
+}
+
+function addSearchResult(section,item,card,qty,btn){
+  if(CURRENT_ORDER_LOCKED){
+    alert("Este pedido ya fue registrado. Presiona 'NUEVO PEDIDO' para iniciar otro.");
     return;
   }
 
-  let matches=0;
-  document.querySelectorAll(".menu-section-block").forEach(block=>{
-    let blockMatches=0;
-    block.classList.add("search-mode");
-    block.querySelectorAll(".item-card").forEach(card=>{
-      const ok=(card.dataset.searchText || "").includes(q);
-      card.classList.toggle("search-hidden",!ok);
-      card.classList.toggle("search-match",ok);
-      if(ok){ matches++; blockMatches++; }
-    });
-    block.classList.toggle("search-block-hidden",blockMatches===0);
+  let sauces=[];
+  let sauceApart=false;
+  let noSauce=false;
+  let brand=null;
+  const mode=item.sauceMode || section.sauceMode;
+
+  if(mode === "multi"){
+    noSauce=!!card.querySelector('[data-search-none]')?.checked;
+    sauces=Array.from(card.querySelectorAll('[data-search-sauce]:checked')).map(x=>x.value);
+    const max=getSauceMaxForItemName(item.name);
+    if(noSauce && sauces.length) return showSearchToast("Sin salsa no puede combinarse");
+    if(!noSauce && !sauces.length) return showSearchToast("Elige salsa o Sin salsa");
+    if(sauces.length>max) return showSearchToast(`Máximo ${max} salsas`);
+    sauceApart=!!card.querySelector('[data-search-apart]')?.checked;
+    if(noSauce) sauceApart=false;
+  }
+
+  if(mode === "single"){
+    const value=card.querySelector('[data-search-single]')?.value || "";
+    if(!value) return showSearchToast("Elige una salsa");
+    if(isNoSauceValue(value)) noSauce=true;
+    else sauces=[value];
+  }
+
+  const brandSel=card.querySelector('[data-search-brand]');
+  if(brandSel){
+    if(!brandSel.value) return showSearchToast("Elige Coca o Inka");
+    brand=brandSel.value;
+  }
+
+  addToCart(item,Math.max(1,qty),sauces,sauceApart,brand,noSauce);
+  btn.textContent="✅ Añadido";
+  btn.classList.add("added");
+
+  const units=cart.reduce((acc,e)=>acc+safeNum(e.qty),0);
+  showSearchToast(`✅ ${cleanName(item.name)} · Carrito: ${units}`);
+
+  setTimeout(()=>{
+    if(productSearch){
+      productSearch.value="";
+      productSearch.focus();
+    }
+    if(productSearchStatus) productSearchStatus.textContent="Escribe otra letra para agregar el siguiente producto.";
+    closeSearchSuggestions();
+  },230);
+}
+
+function renderSearchSuggestions(rows){
+  if(!searchSuggestions) return;
+  searchSuggestions.innerHTML="";
+
+  if(!rows.length){
+    searchSuggestions.innerHTML='<div class="search-suggestion-empty">⚠️ No encontré productos similares.</div>';
+    searchSuggestions.classList.add("open");
+    return;
+  }
+
+  rows.forEach(({section,item})=>{
+    const card=document.createElement("div");
+    card.className="search-result-card";
+
+    const head=document.createElement("div");
+    head.className="search-result-head";
+    head.innerHTML=`<div><div class="search-result-name">${item.name}</div><span class="search-result-section">${resultSectionLabel(section)}</span></div><div class="search-result-price">${money(item.price)}</div>`;
+    card.appendChild(head);
+
+    if(item.desc){
+      const d=document.createElement("div");
+      d.className="search-result-desc";
+      d.textContent=item.desc;
+      card.appendChild(d);
+    }
+
+    const sauceConfig=buildSearchSauceConfig(section,item,card);
+    if(sauceConfig) card.appendChild(sauceConfig);
+    const brandConfig=buildSearchBrandConfig(item);
+    if(brandConfig) card.appendChild(brandConfig);
+
+    const controls=document.createElement("div");
+    controls.className="search-result-controls";
+    const qty=document.createElement("div");
+    qty.className="search-qty";
+    const minus=document.createElement("button"); minus.type="button"; minus.textContent="−";
+    const count=document.createElement("span"); count.textContent="1";
+    const plus=document.createElement("button"); plus.type="button"; plus.textContent="+";
+    minus.addEventListener("click",()=>{ count.textContent=String(Math.max(1,(Number(count.textContent)||1)-1)); });
+    plus.addEventListener("click",()=>{ count.textContent=String((Number(count.textContent)||1)+1); });
+    qty.append(minus,count,plus);
+
+    const add=document.createElement("button");
+    add.type="button";
+    add.className="search-add-btn";
+    add.textContent="Agregar";
+    add.addEventListener("click",()=>addSearchResult(section,item,card,Number(count.textContent)||1,add));
+
+    controls.append(qty,add);
+    card.appendChild(controls);
+    searchSuggestions.appendChild(card);
   });
 
-  document.querySelectorAll(".app-category-card").forEach(card=>card.classList.remove("active-category"));
-  if(productSearchStatus){
-    productSearchStatus.textContent = matches
-      ? `✅ ${matches} ${matches===1 ? "producto encontrado" : "productos encontrados"}.`
-      : "⚠️ No encontré productos con ese nombre.";
+  searchSuggestions.classList.add("open");
+}
+
+function applyProductSearch(){
+  const q=normalizeSearchText(productSearch?.value || "");
+  if(!q){
+    closeSearchSuggestions();
+    if(productSearchStatus) productSearchStatus.textContent="Escribe una letra y elige el producto abajo.";
+    return;
   }
+
+  const rows=searchCatalog(q);
+  if(productSearchStatus){
+    productSearchStatus.textContent=rows.length
+      ? `👇 ${rows.length} ${rows.length===1 ? "opción similar" : "opciones similares"}`
+      : "⚠️ Sin coincidencias";
+  }
+  renderSearchSuggestions(rows);
 }
 
 function showOnlyCategory(anchorId, shouldScroll = true){
@@ -2582,8 +3063,9 @@ function showOnlyCategory(anchorId, shouldScroll = true){
 
   if(productSearch && productSearch.value){
     productSearch.value = "";
-    if(productSearchStatus) productSearchStatus.textContent = "Escribe para encontrar un producto rápido.";
   }
+  if(productSearchStatus) productSearchStatus.textContent = "Escribe una letra y elige el producto abajo.";
+  closeSearchSuggestions();
   clearSearchVisual();
 
   blocks.forEach(block => {
@@ -2597,7 +3079,7 @@ function showOnlyCategory(anchorId, shouldScroll = true){
 
   if (shouldScroll) {
     const firstVisible = blocks.find(block => block.dataset.group === group);
-    scrollToWithOffset(firstVisible || menuContainer, 85);
+    scrollToWithOffset(firstVisible || menuContainer, 118);
   }
 }
 
@@ -3506,7 +3988,7 @@ function startNewOrder(){
     productSearch.value="";
   }
   if(productSearchStatus){
-    productSearchStatus.textContent="Escribe para encontrar un producto rápido.";
+    productSearchStatus.textContent="Escribe una letra y elige el producto abajo.";
   }
 
   showOnlyCategory(CURRENT_CATEGORY_GROUP || "combos", false);
@@ -3525,6 +4007,9 @@ renderCart();
 
 if(productSearch){
   productSearch.addEventListener("input", applyProductSearch);
+  productSearch.addEventListener("focus",()=>{
+    if(productSearch.value.trim()) applyProductSearch();
+  });
   productSearch.addEventListener("keydown", e=>{
     if(e.key==="Escape"){
       productSearch.value="";
@@ -3536,10 +4021,14 @@ if(productSearch){
 if(btnClearSearch){
   btnClearSearch.addEventListener("click",()=>{
     if(productSearch) productSearch.value="";
-    applyProductSearch();
+    closeSearchSuggestions();
+    if(productSearchStatus) productSearchStatus.textContent="Escribe una letra y elige el producto abajo.";
     if(productSearch) productSearch.focus();
   });
 }
+document.addEventListener("pointerdown",e=>{
+  if(!mozaFastTools?.contains(e.target)) closeSearchSuggestions();
+});
 if (btnClear) btnClear.addEventListener("click", clearCart);
 if (bottomVerPedido) bottomVerPedido.addEventListener("click", () => scrollToWithOffset(document.getElementById("carrito")));
 if (inputName) inputName.addEventListener("input", renderCart);
