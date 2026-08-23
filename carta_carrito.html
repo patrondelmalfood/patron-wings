@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- PDM CARTA PUBLICA RAPIDA: CATEGORIAS FIJAS + STEPPER + CHECKOUT GUIADO 2026-08-23 -->
 <!-- PDM CARTA PUBLICA: MENU + PEDIDO RAPIDO + BOLETA WHATSAPP -->
 <!-- PDM CARTA_CARRITO: WHATSAPP DIRECTO AL DUEÑO 2026-08 -->
 <!-- PDM CARTA_CARRITO FINAL: TEXTO WHATSAPP + SELECTOR RAPIDO 2026-08 -->
@@ -3051,6 +3052,78 @@ body.home-screen .app-category-card span small{
   }
 </style>
 
+<style>
+
+/* =========================================================
+   PDM PUBLICO RAPIDO - 2026-08-23
+   Portada/index NO se toca. Solo carta_carrito.
+   ========================================================= */
+body.public-menu .quick-category-box{position:sticky !important;top:54px !important;z-index:45 !important;margin:5px 0 8px !important;padding:6px 7px !important;border-radius:13px !important;background:rgba(5,5,5,.97) !important;backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.48) !important;}
+body.public-menu .quick-category-title{margin:0 0 4px !important;font-size:10.5px !important;line-height:1.1 !important;}
+body.public-menu .quick-category-scroll{gap:5px !important;padding:1px 0 4px !important;overflow-x:auto !important;flex-wrap:nowrap !important;-webkit-overflow-scrolling:touch;}
+body.public-menu .quick-cat-btn{min-height:32px !important;padding:6px 9px !important;font-size:10px !important;border-radius:999px !important;white-space:nowrap !important;}
+body.public-menu .quick-cart-resume{margin-top:2px !important;padding-top:4px !important;font-size:9.5px !important;line-height:1.1 !important;}
+body.public-menu .section-toolbar{min-height:42px !important;margin:5px 0 !important;padding:5px 6px !important;border-radius:12px !important;z-index:46 !important;}
+body.public-menu .section-toolbar button{padding:6px 8px !important;font-size:9.5px !important;}
+body.public-menu .section-toolbar strong{font-size:10.5px !important;}
+.qty-stepper input{pointer-events:none !important;user-select:none !important;text-align:center !important;}
+.qty-stepper button{touch-action:manipulation;}
+.public-checkout{scroll-margin-top:105px !important;padding:10px !important;}
+.public-checkout .carrito-app-title{margin-bottom:7px !important;}
+.public-checkout .carrito-app-title h2{font-size:18px !important;}
+.public-checkout .carrito-app-title p{font-size:9.5px !important;line-height:1.15 !important;}
+.public-checkout-step{margin-top:7px !important;scroll-margin-top:112px !important;}
+.public-step-title{display:flex;align-items:center;gap:7px;margin:0 0 7px;color:#fff;font-size:12px;font-weight:900;}
+.public-step-title span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#ffd60a;color:#111;font-size:11px;font-weight:900;}
+.public-products-step{padding:8px;border:1px solid rgba(255,214,10,.20);border-radius:13px;background:rgba(8,8,8,.64);}
+.public-products-step .cart-item{padding:7px !important;margin-bottom:5px !important;border-radius:11px !important;}
+.public-products-step .cart-item-info{font-size:11.5px !important;line-height:1.18 !important;}
+.public-products-step .cart-item-right{min-width:96px !important;}
+.public-products-step .cart-subtotal{font-size:10.5px !important;}
+#public-delivery-card,#public-payment-card,#public-name-card{margin-top:7px !important;padding:9px !important;border-radius:13px !important;}
+#public-delivery-card .delivery-choice-list{gap:5px !important;}
+#public-delivery-card .delivery-choice{padding:7px 8px !important;min-height:49px !important;border-radius:11px !important;}
+#public-delivery-card .delivery-choice .choice-icon{font-size:18px !important;}
+#public-delivery-card .delivery-choice b{font-size:11px !important;}
+#public-delivery-card .delivery-choice small{font-size:8px !important;line-height:1.08 !important;}
+#public-delivery-card .nota-taper{margin-top:5px !important;font-size:8.5px !important;line-height:1.15 !important;}
+#public-payment-card .payment-choice-grid{gap:5px !important;}
+#public-payment-card .payment-choice{min-height:46px !important;padding:5px 4px !important;border-radius:11px !important;}
+#public-payment-card .payment-choice span{font-size:17px !important;}
+#public-payment-card .payment-choice b{font-size:10px !important;}
+#public-payment-card .nota-pago-yape{margin-top:5px !important;font-size:8.5px !important;}
+#public-payment-card .mixed-payment-box{margin-top:6px !important;padding:7px !important;border-radius:10px !important;}
+#public-payment-card .mixed-payment-grid{gap:6px !important;}
+#public-payment-card .mixed-payment-grid label{font-size:9.5px !important;}
+#public-payment-card .mixed-payment-grid input{padding:7px !important;font-size:12px !important;}
+#public-name-card .cliente-app-head{margin-bottom:6px !important;}
+#public-name-card .cliente-app-head h3{font-size:13px !important;}
+#public-name-card .cliente-app-head p{font-size:9px !important;line-height:1.1 !important;}
+.optional-pill{display:inline-block;margin-left:5px;padding:2px 6px;border:1px solid rgba(255,214,10,.55);border-radius:999px;color:#ffd60a;font-size:7.5px;font-weight:900;vertical-align:middle;}
+#public-name-card .cliente-name-box span{font-size:9.5px !important;}
+#public-name-card #customer-name{min-height:40px;font-size:14px !important;}
+.public-total-step{padding:8px;border:1px solid rgba(255,214,10,.40);border-radius:13px;background:linear-gradient(180deg,rgba(255,214,10,.08),rgba(0,0,0,.88));}
+.public-total-step #cart-total{margin:0 !important;}
+.public-total-step .order-summary-card{margin:0 !important;padding:9px !important;border-radius:11px !important;}
+.public-total-step .order-summary-card h3{font-size:12px !important;margin-bottom:6px !important;}
+.public-total-step .summary-row{padding:4px 0 !important;font-size:10.5px !important;}
+.public-total-step .summary-row.total{font-size:13px !important;}
+.public-confirm-actions{margin-top:8px !important;display:grid !important;grid-template-columns:1fr !important;gap:5px !important;}
+#btn-whatsapp{width:100% !important;box-sizing:border-box !important;padding:13px 10px !important;border-radius:14px !important;font-size:13px !important;background:#16a34a !important;color:#fff !important;box-shadow:0 5px 18px rgba(22,163,74,.26) !important;}
+#btn-whatsapp.needs-data{background:#d89a00 !important;color:#111 !important;box-shadow:0 5px 18px rgba(216,154,0,.20) !important;}
+.public-confirm-actions .confirm-helper{font-size:8.8px !important;text-align:center !important;color:#cbd5e1 !important;line-height:1.15 !important;}
+.public-confirm-actions #btn-clear{justify-self:center;width:auto !important;padding:6px 10px !important;font-size:9px !important;background:#374151 !important;color:#fff !important;}
+body.public-menu #boleta-virtual{display:none !important;}
+.public-validation-attention{border-color:#ff5252 !important;box-shadow:0 0 0 2px rgba(255,82,82,.16),0 0 16px rgba(255,82,82,.22) !important;animation:publicValidationShake .48s ease 2;}
+@keyframes publicValidationShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#error-msg{margin:6px 0 0 !important;padding:7px 8px !important;border-radius:9px;text-align:center !important;font-size:9.5px !important;line-height:1.2 !important;}
+#error-msg:empty{display:none !important;}
+body.public-menu.cart-view .bottom-bar-mobile{display:flex !important;}
+body.public-menu,body.public-menu.cart-view{padding-bottom:88px !important;}
+.bottom-bar-mobile:not(.hidden){box-shadow:0 8px 24px rgba(0,0,0,.62),0 0 0 2px rgba(255,214,10,.34) !important;}
+@media(max-width:600px){body.public-menu .quick-category-box{top:48px !important;}.public-checkout{padding:8px !important;}#public-delivery-card,#public-payment-card,#public-name-card{padding:8px !important;}}
+
+</style>
 </head>
 
 <body>
@@ -3188,80 +3261,72 @@ body.home-screen .app-category-card span small{
 
     <div id="menu"></div>
 
-    <div class="carrito" id="carrito">
+    <div class="carrito public-checkout" id="carrito">
       <div class="carrito-escobar carrito-app-title">
         <div class="cart-title-icon">🛒</div>
         <div>
-          <h2>Tu pedido</h2>
-          <p>Revisa tu pedido, elige pago y entrega, y confirma por WhatsApp.</p>
+          <h2>Revisa tu pedido</h2>
+          <p>Completa entrega y pago. El nombre es opcional.</p>
         </div>
       </div>
 
-      <div id="cart-items"></div>
-      <p id="cart-empty">Aún no has añadido platos.</p>
+      <section class="public-checkout-step public-products-step">
+        <div class="public-step-title"><span>1</span><b>Tu pedido</b></div>
+        <div id="cart-items"></div>
+        <p id="cart-empty">Aún no has añadido platos.</p>
+      </section>
 
-      <div class="cliente-datos cliente-app-card">
-        <div class="cliente-app-head">
-          <div class="cliente-app-icon">👤</div>
-          <div>
-            <h3>Nombre para el pedido</h3>
-            <p>Para identificar tu pedido.</p>
-          </div>
-        </div>
-
-        <label class="cliente-name-box" for="customer-name">
-          <span>Nombre del cliente</span>
-          <input type="text" id="customer-name" placeholder="Ej: Juan Pérez">
-        </label>
-      </div>
-
-      <div class="pago-datos pago-app-card">
-        <h3>¿Cómo vas a pagar?</h3>
-        <div class="payment-choice-grid">
-          <label class="payment-choice"><input type="radio" name="payment-method" value="efectivo" checked><span>💵</span><b>Efectivo</b></label>
-          <label class="payment-choice"><input type="radio" name="payment-method" value="yape"><span>📲</span><b>Yape</b></label>
-          <label class="payment-choice"><input type="radio" name="payment-method" value="mixto"><span>💳</span><b>Mixto</b></label>
-        </div>
-        <p class="nota-pago-yape">Si pagas con Yape, envía la captura del pago para empezar la preparación.</p>
-
-        <div id="mixed-payment-box" class="mixed-payment-box">
-          <div class="mixed-payment-grid">
-            <div>
-              <label for="mixed-yape">Monto Yape:</label>
-              <input type="number" id="mixed-yape" min="0" step="0.01" placeholder="0.00">
-            </div>
-            <div>
-              <label for="mixed-cash">Monto efectivo:</label>
-              <input type="number" id="mixed-cash" min="0" step="0.01" placeholder="0.00">
-            </div>
-          </div>
-          <div class="help-text">Cuando sea pago mixto, la suma de ambos debe ser igual al total del pedido.</div>
-        </div>
-      </div>
-
-      <div class="extras entrega-app-card">
-        <h3>¿Cómo quieres recibir tu pedido?</h3>
+      <section class="extras entrega-app-card public-checkout-step" id="public-delivery-card">
+        <div class="public-step-title"><span>2</span><b>¿Cómo quieres recibirlo?</b></div>
         <div class="delivery-choice-list">
           <label class="delivery-choice"><input type="radio" name="delivery-method" id="chk-delivery" value="delivery"><span class="choice-icon">🛵</span><span><b>Delivery</b><small>S/ 3 antes de 10pm · S/ 4 desde 10pm · gratis mayor a S/ 100</small></span></label>
           <label class="delivery-choice"><input type="radio" name="delivery-method" id="chk-pickup" value="pickup"><span class="choice-icon">🛍️</span><span><b>Recojo en local</b><small>Pasas por tu pedido</small></span></label>
           <label class="delivery-choice"><input type="radio" name="delivery-method" id="chk-eatin" value="eatin"><span class="choice-icon">🍽️</span><span><b>Comer en el local</b><small>Para consumir aquí</small></span></label>
         </div>
-        <p class="nota-taper">👉 Selecciona una opción de entrega para continuar. El empaque se cobra solo en delivery o recojo.</p>
-      </div>
+        <p class="nota-taper">👉 Elige una opción para continuar. El empaque se cobra solo en delivery o recojo.</p>
+      </section>
 
-      <p id="cart-total">Total: S/ 0.00</p>
+      <section class="pago-datos pago-app-card public-checkout-step" id="public-payment-card">
+        <div class="public-step-title"><span>3</span><b>¿Cómo vas a pagar?</b></div>
+        <div class="payment-choice-grid">
+          <label class="payment-choice"><input type="radio" name="payment-method" value="efectivo" checked><span>💵</span><b>Efectivo</b></label>
+          <label class="payment-choice"><input type="radio" name="payment-method" value="yape"><span>📲</span><b>Yape</b></label>
+          <label class="payment-choice"><input type="radio" name="payment-method" value="mixto"><span>💳</span><b>Mixto</b></label>
+        </div>
+        <p class="nota-pago-yape">💵 Paga en efectivo al recibir, recoger o consumir tu pedido.</p>
+        <div id="mixed-payment-box" class="mixed-payment-box">
+          <div class="mixed-payment-grid">
+            <div><label for="mixed-yape">Monto Yape:</label><input type="number" id="mixed-yape" min="0" step="0.01" placeholder="0.00"></div>
+            <div><label for="mixed-cash">Monto efectivo:</label><input type="number" id="mixed-cash" min="0" step="0.01" placeholder="0.00"></div>
+          </div>
+          <div class="help-text">La suma de Yape + efectivo debe ser igual al total.</div>
+        </div>
+      </section>
+
+      <section class="cliente-datos cliente-app-card public-checkout-step" id="public-name-card">
+        <div class="cliente-app-head">
+          <div class="cliente-app-icon">👤</div>
+          <div><h3>Nombre <span class="optional-pill">OPCIONAL</span></h3><p>Si lo dejas vacío, puedes enviarlo después por WhatsApp.</p></div>
+        </div>
+        <label class="cliente-name-box" for="customer-name"><span>Nombre para identificar tu pedido</span><input type="text" id="customer-name" placeholder="Ej: Juan"></label>
+      </section>
+
+      <section class="public-checkout-step public-total-step" id="public-total-card">
+        <div class="public-step-title"><span>5</span><b>Total</b></div>
+        <p id="cart-total">Total: S/ 0.00</p>
+      </section>
 
       <div id="boleta-virtual"></div>
 
-      <div class="carrito-actions">
-        <button id="btn-clear">Vaciar pedido</button>
-        <a id="btn-whatsapp" href="#" class="btn disabled">✅ CONFIRMAR MI PEDIDO</a>
+      <div class="carrito-actions public-confirm-actions">
+        <a id="btn-whatsapp" href="#" class="btn disabled">✅ CONFIRMAR PEDIDO · S/ 0.00</a>
         <div class="confirm-helper">Se abrirá directamente el WhatsApp del local con tu pedido listo.</div>
+        <button id="btn-clear">Vaciar pedido</button>
       </div>
-
       <p id="error-msg" class="error-msg"></p>
     </div>
   </div>
+
 
 <div class="bottom-bar-mobile hidden" id="bottom-bar">
   <div class="cart-pill-icon">🛒<em id="bottom-count">0</em></div>
@@ -3606,7 +3671,6 @@ const bottomCount = document.getElementById("bottom-count");
 const bottomProducts = document.getElementById("bottom-products");
 const bottomVerPedido = document.getElementById("bottom-ver-pedido");
 const inputName = document.getElementById("customer-name");
-const inputComment = document.getElementById("order-comment");
 const paymentRadios = document.querySelectorAll('input[name="payment-method"]');
 const mixedPaymentBox = document.getElementById("mixed-payment-box");
 const mixedYapeInput = document.getElementById("mixed-yape");
@@ -3622,6 +3686,9 @@ const quickCategoryBox = document.getElementById("quick-category-box");
 const quickCategoryTitle = document.getElementById("quick-category-title");
 const quickCartResume = document.getElementById("quick-cart-resume");
 const homeTrustBar = document.getElementById("home-trust-bar");
+const publicDeliveryCard = document.getElementById("public-delivery-card");
+const publicPaymentCard = document.getElementById("public-payment-card");
+const publicNameCard = document.getElementById("public-name-card");
 let currentCategoryKey = null;
 
 const CATEGORY_GROUPS = {
@@ -3700,7 +3767,7 @@ function initCategoryNavigation(){
   if (btnBackHome) btnBackHome.addEventListener("click", () => {
     window.location.href = "index.html";
   });
-  if (btnGoCart) btnGoCart.addEventListener("click", () => scrollToWithOffset(document.getElementById("carrito"), 75));
+  if (btnGoCart) btnGoCart.addEventListener("click", openPublicCheckout);
 }
 
 function renderMenu(selectedCategoryKey = currentCategoryKey){
@@ -4190,7 +4257,7 @@ function getCtx(){
   else if (isEatIn) { deliveryTextPrint="Consumo en local"; deliveryTextWA="🍽️ Comeré en el local"; }
   const total = round2(subtotal + taperFee + deliveryFee);
   const hasDeliveryChoice = !!(isDelivery || isPickup || isEatIn);
-  return { subtotal, taperCount, taperFee:round2(taperFee), deliveryFee:round2(deliveryFee), total, taperTextPrint:(isDelivery || isPickup) ? `${taperCount} und (S/ ${taperFee.toFixed(2)})` : "0 und (S/ 0.00)", deliveryTextPrint, deliveryTextWA, isDelivery:!!isDelivery, isPickup:!!isPickup, isEatIn:!!isEatIn, hasDeliveryChoice, name:(inputName?.value||"").trim(), comment:(inputComment?.value||"").trim(), paymentMethod:getPaymentMethod(), mixedYape:getPaymentMethod()==="mixto" ? safeNum(mixedYapeInput?.value) : 0, mixedCash:getPaymentMethod()==="mixto" ? safeNum(mixedCashInput?.value) : 0 };
+  return { subtotal, taperCount, taperFee:round2(taperFee), deliveryFee:round2(deliveryFee), total, taperTextPrint:(isDelivery || isPickup) ? `${taperCount} und (S/ ${taperFee.toFixed(2)})` : "0 und (S/ 0.00)", deliveryTextPrint, deliveryTextWA, isDelivery:!!isDelivery, isPickup:!!isPickup, isEatIn:!!isEatIn, hasDeliveryChoice, name:(inputName?.value||"").trim(), paymentMethod:getPaymentMethod(), mixedYape:getPaymentMethod()==="mixto" ? safeNum(mixedYapeInput?.value) : 0, mixedCash:getPaymentMethod()==="mixto" ? safeNum(mixedCashInput?.value) : 0 };
 }
 function getErrors(ctx){
   const errors=[];
@@ -4208,7 +4275,7 @@ function buildTicket(ctx){
     const details = [e.noSauce ? "Sin salsa" : "", e.sauces?.length ? "Salsa: " + shortSauces(e.sauces) : "", e.sauceApart ? "Salsas aparte" : "", e.brand ? "Marca: " + e.brand : ""].filter(Boolean).join(" | ");
     return `<div style="display:flex;justify-content:space-between;gap:8px"><div>${e.qty} x ${cleanName(e.item.name)}${details ? `<br><small>${details}</small>` : ""}</div><b>${money(e.item.price*e.qty)}</b></div>`;
   }).join("");
-  return `<div style="text-align:center;font-weight:900">EL PATRÓN DEL MAL<br><small>Pedido N° ${dailyOrderNumber()}</small><br><small>Boleta virtual N° ${CURRENT_BOLETA || "------"}</small><br><small>${formatDateTime()}</small></div><hr>${rows}<hr><div style="display:flex;justify-content:space-between"><span>Subtotal</span><b>${money(ctx.subtotal)}</b></div><div style="display:flex;justify-content:space-between"><span>Empaque / taper</span><b>${money(ctx.taperFee)}</b></div><div style="display:flex;justify-content:space-between"><span>Delivery</span><b>${money(ctx.deliveryFee)}</b></div><hr><div style="display:flex;justify-content:space-between;font-size:13px"><b>TOTAL</b><b>${money(ctx.total)}</b></div><hr><small><b>Pago:</b> ${paymentText(ctx)}<br><b>Cliente:</b> ${ctx.name || "No indicado"}<br><b>Tipo:</b> ${ctx.deliveryTextPrint}${ctx.comment ? `<br><b>Comentario:</b> ${ctx.comment}` : ""}</small>`;
+  return `<div style="text-align:center;font-weight:900">EL PATRÓN DEL MAL<br><small>Pedido N° ${dailyOrderNumber()}</small><br><small>Boleta virtual N° ${CURRENT_BOLETA || "------"}</small><br><small>${formatDateTime()}</small></div><hr>${rows}<hr><div style="display:flex;justify-content:space-between"><span>Subtotal</span><b>${money(ctx.subtotal)}</b></div><div style="display:flex;justify-content:space-between"><span>Empaque / taper</span><b>${money(ctx.taperFee)}</b></div><div style="display:flex;justify-content:space-between"><span>Delivery</span><b>${money(ctx.deliveryFee)}</b></div><hr><div style="display:flex;justify-content:space-between;font-size:13px"><b>TOTAL</b><b>${money(ctx.total)}</b></div><hr><small><b>Pago:</b> ${paymentText(ctx)}<br><b>Cliente:</b> ${ctx.name || "No indicado"}<br><b>Tipo:</b> ${ctx.deliveryTextPrint}</small>`;
 }
 function buildOwnerCaption(ctx){
   const lines=[];
@@ -4250,7 +4317,6 @@ function buildOwnerCaption(ctx){
 
   lines.push("");
   lines.push(`👤 *Cliente:* ${ctx.name || "No indicado"}`);
-  if (ctx.comment) lines.push(`📝 *Comentario:* ${ctx.comment}`);
 
   /* Instrucciones que el cliente debe completar en el chat */
   if (ctx.isDelivery) {
@@ -4281,28 +4347,12 @@ function buildWhatsapp(ctx){
 }
 
 async function confirmAndShareOrder(){
-  if(!cart.length){
-    alert("Agrega productos antes de confirmar tu pedido.");
-    return;
-  }
-
+  if(!cart.length){ alert("Agrega productos antes de confirmar tu pedido."); return; }
   ensureBoletaCreated();
   const ctx=getCtx();
-  const errors=getErrors(ctx);
-
-  if(errors.length){
-    alert(errors.join("\n"));
-    return;
-  }
-
-  /*
-    Abrimos DIRECTAMENTE el WhatsApp del local con TODO el pedido en texto.
-    No se genera ni descarga ninguna imagen.
-    El cliente no necesita tener el número guardado.
-  */
+  if(guideToPublicError(ctx)) return;
   window.location.href = buildWhatsapp(ctx);
 }
-
 function renderCart(){
   updateMixedPaymentVisibility();
   updatePaymentHelp();
@@ -4317,7 +4367,10 @@ function renderCart(){
     if (bottomCount) bottomCount.textContent = "0";
     if (bottomProducts) bottomProducts.textContent = "0 productos";
     if (errorMsg) errorMsg.textContent = "";
-    btnWhatsapp.href = "#"; btnWhatsapp.classList.add("disabled");
+    btnWhatsapp.href = "#";
+    btnWhatsapp.classList.add("disabled");
+    btnWhatsapp.classList.remove("needs-data");
+    btnWhatsapp.textContent = "✅ CONFIRMAR PEDIDO · S/ 0.00";
     CURRENT_BOLETA = null;
     return;
   }
@@ -4343,8 +4396,11 @@ function renderCart(){
   if (bottomTotal) bottomTotal.textContent = money(ctx.total);
   if (boletaEl) boletaEl.innerHTML = buildTicket(ctx);
   const errors = getErrors(ctx);
-  if (errors.length) { btnWhatsapp.href="#"; btnWhatsapp.classList.add("disabled"); if (errorMsg) errorMsg.textContent=errors.join("\n"); }
-  else { btnWhatsapp.href=buildWhatsapp(ctx); btnWhatsapp.classList.remove("disabled"); if (errorMsg) errorMsg.textContent=""; }
+  btnWhatsapp.href = "#";
+  btnWhatsapp.classList.remove("disabled");
+  btnWhatsapp.classList.toggle("needs-data", errors.length > 0);
+  btnWhatsapp.textContent = `✅ CONFIRMAR PEDIDO · ${money(ctx.total)}`;
+  if (errorMsg && !errorMsg.textContent.startsWith("⚠️")) errorMsg.textContent="";
 }
 function clearCart(){
   cart=[];
@@ -4354,11 +4410,53 @@ function clearCart(){
   if(chkDelivery) chkDelivery.checked=false;
   if(chkPickup) chkPickup.checked=false;
   if(chkEatIn) chkEatIn.checked=false;
+  clearPublicValidation();
   renderCart();
   updateQuickCategoryState();
   programarLimpiezaMenu();
 }
 function scrollToWithOffset(el, offset=STICKY_OFFSET){ if(!el) return; const y = el.getBoundingClientRect().top + window.pageYOffset - offset; window.scrollTo({top:y, behavior:"smooth"}); }
+
+function clearPublicValidation(){
+  [publicDeliveryCard, publicPaymentCard].forEach(el=>{ if(el) el.classList.remove("public-validation-attention"); });
+  if(errorMsg) errorMsg.textContent="";
+}
+function pulsePublicValidation(el){
+  if(!el) return;
+  el.classList.remove("public-validation-attention");
+  void el.offsetWidth;
+  el.classList.add("public-validation-attention");
+  setTimeout(()=>el.classList.remove("public-validation-attention"),1800);
+}
+function openPublicCheckout(){
+  if(!cart.length){ alert("Agrega productos antes de revisar tu pedido."); return; }
+  document.body.classList.add("cart-view");
+  clearPublicValidation();
+  setTimeout(()=>scrollToWithOffset(document.getElementById("carrito"),100),30);
+}
+function guideToPublicError(ctx){
+  clearPublicValidation();
+  if(!ctx.hasDeliveryChoice){
+    if(errorMsg) errorMsg.textContent="⚠️ Elige Delivery, Recojo en local o Comer en el local.";
+    pulsePublicValidation(publicDeliveryCard);
+    setTimeout(()=>scrollToWithOffset(publicDeliveryCard,105),40);
+    return true;
+  }
+  if(ctx.paymentMethod==="mixto"){
+    const sum=round2(ctx.mixedYape + ctx.mixedCash);
+    if(Math.abs(sum-ctx.total)>0.009){
+      if(errorMsg) errorMsg.textContent=`⚠️ El pago mixto no cuadra. Total ${money(ctx.total)} · Ingresado ${money(sum)}.`;
+      pulsePublicValidation(publicPaymentCard);
+      setTimeout(()=>{
+        scrollToWithOffset(publicPaymentCard,105);
+        setTimeout(()=>{ if(mixedYapeInput && !mixedYapeInput.value) mixedYapeInput.focus(); else if(mixedCashInput) mixedCashInput.focus(); },280);
+      },40);
+      return true;
+    }
+  }
+  return false;
+}
+
 
 function initCartFloatingGuard(){
   const cartBox = document.getElementById("carrito");
@@ -4440,30 +4538,20 @@ showCategory(CATEGORY_GROUPS[initialCategory] ? initialCategory : "combos");
 renderCart();
 updateQuickCategoryState();
 if (btnClear) btnClear.addEventListener("click", clearCart);
-if (bottomVerPedido) bottomVerPedido.addEventListener("click", () => {
-  document.body.classList.add("cart-view");
-  scrollToWithOffset(document.getElementById("carrito"));
-});
+if (bottomVerPedido) bottomVerPedido.addEventListener("click", openPublicCheckout);
 if (inputName) inputName.addEventListener("input", renderCart);
-if (inputComment) inputComment.addEventListener("input", renderCart);
-paymentRadios.forEach(r => r.addEventListener("change", renderCart));
+paymentRadios.forEach(r => r.addEventListener("change", () => {
+  if(publicPaymentCard) publicPaymentCard.classList.remove("public-validation-attention");
+  if(errorMsg) errorMsg.textContent="";
+  renderCart();
+}));
 if (mixedYapeInput) mixedYapeInput.addEventListener("input", renderCart);
 if (mixedCashInput) mixedCashInput.addEventListener("input", renderCart);
-if (chkDelivery) chkDelivery.addEventListener("change", () => { if(chkDelivery.checked) setOrderType("delivery"); else renderCart(); });
-if (chkPickup) chkPickup.addEventListener("change", () => { if(chkPickup.checked) setOrderType("pickup"); else renderCart(); });
-if (chkEatIn) chkEatIn.addEventListener("change", () => { if(chkEatIn.checked) setOrderType("eatin"); else renderCart(); });
+if (chkDelivery) chkDelivery.addEventListener("change", () => { if(publicDeliveryCard) publicDeliveryCard.classList.remove("public-validation-attention"); if(errorMsg) errorMsg.textContent=""; if(chkDelivery.checked) setOrderType("delivery"); else renderCart(); });
+if (chkPickup) chkPickup.addEventListener("change", () => { if(publicDeliveryCard) publicDeliveryCard.classList.remove("public-validation-attention"); if(errorMsg) errorMsg.textContent=""; if(chkPickup.checked) setOrderType("pickup"); else renderCart(); });
+if (chkEatIn) chkEatIn.addEventListener("change", () => { if(publicDeliveryCard) publicDeliveryCard.classList.remove("public-validation-attention"); if(errorMsg) errorMsg.textContent=""; if(chkEatIn.checked) setOrderType("eatin"); else renderCart(); });
 if (btnWhatsapp) btnWhatsapp.addEventListener("click", async e => {
   e.preventDefault();
-  if (!cart.length) {
-    alert("Agrega productos antes de confirmar tu pedido.");
-    return;
-  }
-  const ctx=getCtx();
-  const errors=getErrors(ctx);
-  if(errors.length){
-    alert(errors.join("\n"));
-    return;
-  }
   await confirmAndShareOrder();
 });
 </script>
