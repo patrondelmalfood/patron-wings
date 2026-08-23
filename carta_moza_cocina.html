@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- PDM MOZA CIERRE RAPIDO: NOMBRE PRIMERO + NOTA SOLO COCINA + CAJA COMPACTA 2026-08-23 -->
 <!-- PDM MOZA ULTRA RAPIDA: AUTOCOMPLETE + CATEGORIAS HORIZONTALES 2026-08 -->
 <!-- PDM MOZA RAPIDA: BUSCADOR + STEPPER + NUEVO PEDIDO + ENTREGA SEGURA 2026-08 -->
 <!-- PDM SHARE VERSION: 2026-08-20-CAPTION-FIX -->
@@ -2094,6 +2095,96 @@ body{
   .moza-fast-tools .app-category-card span{font-size:9.5px !important;}
 }
 
+
+/* =========================================================
+   CIERRE RÁPIDO MOZA
+   ========================================================= */
+#carrito{scroll-margin-top:72px !important;}
+.carrito-escobar{margin-bottom:8px !important;padding:7px 8px 9px !important;}
+.carrito-escobar h2{font-size:20px !important;}
+
+.cash-day-panel-compact{margin:5px 0 8px !important;padding:6px 7px !important;border-radius:12px !important;}
+.cash-compact-row{display:flex;align-items:center;gap:6px;}
+.cash-day-panel-compact .cash-day-status{flex:1;min-width:0;margin:0 !important;padding:7px 8px !important;font-size:10.5px !important;line-height:1.15 !important;border-radius:9px !important;}
+.cash-toggle-btn{flex:0 0 auto;padding:7px 9px !important;border-radius:9px !important;background:#334155 !important;color:#fff !important;font-size:10px !important;}
+.cash-day-controls-collapsed{display:none;}
+.cash-day-controls-collapsed.show{display:block;padding-top:7px;}
+.cash-day-panel-compact .cash-day-actions{gap:5px !important;}
+.cash-day-panel-compact .cash-day-actions label{font-size:10px !important;flex:1 1 135px !important;}
+.cash-day-panel-compact .cash-day-actions input{padding:6px !important;font-size:11px !important;}
+.cash-day-panel-compact .cash-day-actions button{padding:7px 8px !important;font-size:10px !important;}
+.cash-day-panel-compact .cash-day-mini{margin-top:5px !important;font-size:9px !important;}
+
+.close-step{margin-top:8px !important;}
+.close-step-title{display:flex;align-items:center;gap:7px;margin:0 0 7px;color:#f8fafc;font-size:12px;font-weight:900;}
+.close-step-title span{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#facc15;color:#111;font-size:11px;flex:0 0 22px;}
+
+.close-step-products{padding:8px 7px 4px;border:1px solid rgba(148,163,184,.20);border-radius:13px;background:rgba(2,6,23,.60);}
+.close-step-products .cart-item{padding:7px !important;margin-bottom:5px !important;border-radius:10px !important;}
+.close-step-products .cart-item-info{font-size:11.5px !important;line-height:1.18 !important;}
+.close-step-products .cart-item-right{min-width:96px !important;}
+.close-step-products .cart-subtotal{font-size:10.5px !important;}
+
+#customer-name-card,#delivery-choice-card,#payment-choice-card{padding:9px !important;margin-top:7px !important;border-radius:13px !important;}
+#customer-name-card .staff-card-head,#delivery-choice-card .staff-card-head,#payment-choice-card .staff-card-head{margin-bottom:6px !important;gap:7px !important;}
+#customer-name-card .staff-card-head h3,#delivery-choice-card .staff-card-head h3,#payment-choice-card .staff-card-head h3{font-size:13px !important;}
+#customer-name-card .staff-card-head p,#delivery-choice-card .staff-card-head p,#payment-choice-card .staff-card-head p{font-size:9px !important;line-height:1.1 !important;}
+#customer-name-card .staff-icon,#delivery-choice-card .staff-icon,#payment-choice-card .staff-icon{width:29px !important;height:29px !important;min-width:29px !important;font-size:15px !important;}
+
+#customer-name{min-height:42px;font-size:16px !important;font-weight:800;border:2px solid rgba(250,204,21,.55) !important;}
+#customer-name::placeholder{color:#64748b;}
+#customer-name-card.name-attention{border-color:#facc15 !important;box-shadow:0 0 0 2px rgba(250,204,21,.16),0 0 18px rgba(250,204,21,.20) !important;animation:nameAttentionPulse .65s ease 2;}
+@keyframes nameAttentionPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+#customer-name.name-attention-input{outline:3px solid rgba(250,204,21,.22) !important;background:#0f172a !important;}
+
+.special-note-details{margin-top:7px;border:1px dashed rgba(148,163,184,.35);border-radius:10px;overflow:hidden;background:rgba(15,23,42,.45);}
+.special-note-details summary{list-style:none;cursor:pointer;padding:8px 9px;color:#cbd5e1;font-size:10.5px;font-weight:800;user-select:none;}
+.special-note-details summary::-webkit-details-marker{display:none;}
+.special-note-details summary::after{content:"＋";float:right;color:#facc15;font-size:14px;}
+.special-note-details[open] summary::after{content:"−";}
+.special-note-body{padding:0 8px 8px;}
+.special-note-body textarea{min-height:55px !important;font-size:12px !important;}
+.special-note-body .help-text{color:#86efac !important;font-size:9px !important;line-height:1.15 !important;}
+
+.delivery-fast-grid{gap:5px !important;}
+.delivery-fast-grid .delivery-option{min-height:62px !important;padding:6px 4px !important;}
+.payment-choice-grid{gap:5px !important;}
+.pay-choice{min-height:44px !important;padding:4px !important;}
+.pay-choice span{font-size:17px !important;}
+.pay-choice b{font-size:10px !important;}
+
+.close-total-card{padding:9px;border:1px solid rgba(250,204,21,.40);border-radius:13px;background:linear-gradient(180deg,rgba(250,204,21,.08),rgba(2,6,23,.92));}
+.close-total-card #cart-total{margin:0 !important;padding:9px !important;border-radius:10px !important;font-size:14px !important;line-height:1.35 !important;}
+.close-total-card .nota-delivery{margin-top:4px !important;font-size:8.5px !important;text-align:center !important;}
+
+.close-register-main{width:100%;min-height:50px;margin-top:9px;padding:12px 10px !important;border-radius:14px !important;background:#facc15 !important;color:#111827 !important;font-size:13px !important;font-weight:950 !important;box-shadow:0 6px 18px rgba(250,204,21,.18);}
+.close-register-main.new-order-mode{background:#22c55e !important;color:#052e16 !important;}
+
+#error-msg{margin:7px 0 0 !important;padding:0 !important;text-align:center !important;}
+#order-save-status{margin:7px 0 0 !important;}
+.validation-attention{border-color:#ef4444 !important;box-shadow:0 0 0 2px rgba(239,68,68,.15),0 0 14px rgba(239,68,68,.18) !important;animation:validationPulse .55s ease 2;}
+@keyframes validationPulse{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+.secondary-actions-title{margin:10px 0 5px;color:#94a3b8;text-align:center;font-size:9px;font-weight:800;}
+.carrito-actions-secondary{margin:0 !important;display:grid !important;grid-template-columns:repeat(2,1fr) !important;gap:5px !important;}
+.carrito-actions-secondary button,.carrito-actions-secondary a.btn{grid-column:auto !important;min-height:36px !important;padding:7px 6px !important;border-radius:10px !important;font-size:9.5px !important;}
+.carrito-actions-secondary #btn-whatsapp{grid-column:auto !important;font-size:9.5px !important;}
+.carrito-actions-secondary #btn-clear{background:#475569 !important;}
+
+#boleta-virtual,#comanda-cocina{display:none !important;}
+
+.customer-receipt .cr-info{grid-template-columns:repeat(3,1fr) !important;}
+.customer-receipt .cr-info>div{border-bottom:0 !important;}
+.customer-receipt .cr-info>div:nth-child(2n){border-right:1px solid #eee2c2 !important;}
+.customer-receipt .cr-info>div:last-child{border-right:0 !important;}
+
+@media(max-width:700px){
+  .carrito{padding:8px !important;}
+  .cash-day-panel-compact .cash-day-status{font-size:9.5px !important;}
+  #customer-name{font-size:16px !important;}
+  .carrito-actions-secondary{grid-template-columns:repeat(2,1fr) !important;}
+}
+
 </style>
 </head>
 
@@ -2213,55 +2304,80 @@ body{
     <div class="carrito" id="carrito">
       <div class="carrito-escobar">
         <img src="escobar_phone.gif" alt="El Patrón contestando el teléfono">
-        <h2>Tu pedido</h2>
+        <h2>Revisar pedido</h2>
       </div>
 
-      <div id="cart-items"></div>
-      <p id="cart-empty">Aún no has añadido platos.</p>
-
-      <div class="cash-day-panel">
-        <h3>🗓️ Día operativo / caja activa</h3>
-        <div id="cash-day-status" class="cash-day-status closed">Cargando caja activa...</div>
-        <div class="cash-day-actions">
-          <label>Fecha de caja
-            <input type="date" id="cash-day-input">
-          </label>
-          <button id="btn-open-day" type="button">🟢 Abrir día</button>
-          <button id="btn-close-day" type="button">🔒 Cerrar día</button>
-          <button id="btn-refresh-cash-day" type="button">Actualizar</button>
+      <div class="cash-day-panel cash-day-panel-compact">
+        <div class="cash-compact-row">
+          <div id="cash-day-status" class="cash-day-status closed">Cargando caja activa...</div>
+          <button id="btn-toggle-cash" type="button" class="cash-toggle-btn" aria-expanded="false">⚙️ Caja</button>
         </div>
-        <div class="cash-day-mini">
-          Si venden hasta la 1:00am, no importa: mientras la caja siga abierta, las ventas se guardan en la fecha de caja activa. Al terminar el turno, presiona <b>Cerrar día</b>.
+        <div id="cash-day-controls" class="cash-day-controls-collapsed">
+          <div class="cash-day-actions">
+            <label>Fecha de caja
+              <input type="date" id="cash-day-input">
+            </label>
+            <button id="btn-open-day" type="button">🟢 Abrir día</button>
+            <button id="btn-close-day" type="button">🔒 Cerrar día</button>
+            <button id="btn-refresh-cash-day" type="button">Actualizar</button>
+          </div>
+          <div class="cash-day-mini">La fecha de caja abierta se mantiene aunque el turno pase de medianoche.</div>
         </div>
       </div>
 
-      <div class="cliente-datos staff-card">
+      <section class="close-step close-step-products">
+        <div class="close-step-title"><span>1</span><b>Productos del pedido</b></div>
+        <div id="cart-items"></div>
+        <p id="cart-empty">Aún no has añadido platos.</p>
+      </section>
+
+      <section class="cliente-datos staff-card close-step" id="customer-name-card">
         <div class="staff-card-head">
           <div class="staff-icon">👤</div>
           <div>
-            <h3>Datos para boleta / comanda</h3>
-            <p>Nombre del cliente y nota interna de cocina.</p>
+            <h3>Nombre del cliente</h3>
+            <p>Al tocar “Ver pedido”, empezamos aquí para identificarlo rápido.</p>
           </div>
         </div>
 
         <div class="staff-fields-grid">
-          <label for="customer-name">Nombre del cliente
-            <input type="text" id="customer-name" placeholder="Ej: Juan Pérez">
+          <label for="customer-name">Nombre
+            <input type="text" id="customer-name" placeholder="Ej: Juan / María / Mesa 3" autocomplete="off">
           </label>
-
         </div>
 
-        <label for="order-comment" class="staff-note-label">Nota de cocina / pedido especial</label>
-        <textarea id="order-comment" placeholder="Ej: sin cebolla / alitas: 6 acevichada y 2 BBQ / cliente apurado"></textarea>
-        <div class="help-text">Esta nota sale en comanda y ayuda a cocina sin modificar el pedido.</div>
-      </div>
+        <details class="special-note-details" id="special-note-details">
+          <summary>⚙️ Pedido especial (opcional)</summary>
+          <div class="special-note-body">
+            <label for="order-comment" class="staff-note-label">Nota SOLO para cocina</label>
+            <textarea id="order-comment" placeholder="Ej: sin cebolla / sin ensalada / salsa aparte"></textarea>
+            <div class="help-text">🔒 Esta nota va a la comanda de cocina. No aparece en la boleta ni en la imagen que recibe el cliente.</div>
+          </div>
+        </details>
+      </section>
 
-      <div class="pago-datos staff-card">
+      <section class="extras staff-card delivery-card close-step" id="delivery-choice-card">
+        <div class="staff-card-head">
+          <div class="staff-icon">🛵</div>
+          <div>
+            <h3>¿Cómo se entrega?</h3>
+            <p>Elige una sola opción.</p>
+          </div>
+        </div>
+        <div class="delivery-fast-grid">
+          <label class="delivery-option"><input type="radio" name="delivery-method" id="chk-delivery" value="delivery"><span>🛵</span><b>Delivery</b><small>S/ 3 antes de 10pm · S/ 4 desde 10pm</small></label>
+          <label class="delivery-option"><input type="radio" name="delivery-method" id="chk-pickup" value="pickup"><span>🛍️</span><b>Recojo</b><small>Pedido para llevar</small></label>
+          <label class="delivery-option"><input type="radio" name="delivery-method" id="chk-eatin" value="eatin"><span>🍽️</span><b>Local</b><small>Sin taper</small></label>
+        </div>
+        <p class="nota-taper">🥡 Taper automático solo en delivery o recojo.</p>
+      </section>
+
+      <section class="pago-datos staff-card close-step" id="payment-choice-card">
         <div class="staff-card-head">
           <div class="staff-icon">💳</div>
           <div>
-            <h3>¿Cómo pagó el cliente?</h3>
-            <p>Elige cómo pagó el cliente antes de registrar la venta.</p>
+            <h3>¿Cómo pagó?</h3>
+            <p>Efectivo queda marcado por defecto para ahorrar tiempo.</p>
           </div>
         </div>
         <div class="payment-choice-grid">
@@ -2269,7 +2385,7 @@ body{
           <label class="pay-choice"><input type="radio" name="payment-method" value="yape"><span>📲</span><b>Yape</b></label>
           <label class="pay-choice"><input type="radio" name="payment-method" value="mixto"><span>💳</span><b>Mixto</b></label>
         </div>
-        <p class="nota-pago-yape">Si es Yape, confirmar captura/pago antes de preparar.</p>
+        <p class="nota-pago-yape">Si es Yape, confirmar el pago antes de preparar.</p>
 
         <div id="mixed-payment-box" class="mixed-payment-box">
           <div class="mixed-payment-grid">
@@ -2282,44 +2398,33 @@ body{
               <input type="number" id="mixed-cash" min="0" step="0.01" placeholder="0.00">
             </div>
           </div>
-          <div class="help-text">En pago mixto, Yape + efectivo debe cuadrar con el total.</div>
+          <div class="help-text">Yape + efectivo debe cuadrar con el total.</div>
         </div>
-      </div>
+      </section>
 
-      <div class="extras staff-card delivery-card">
-        <div class="staff-card-head">
-          <div class="staff-icon">🛵</div>
-          <div>
-            <h3>¿Cómo se entrega el pedido?</h3>
-            <p>Define si cobra delivery y si corresponde empaque.</p>
-          </div>
-        </div>
-        <div class="delivery-fast-grid">
-          <label class="delivery-option"><input type="radio" name="delivery-method" id="chk-delivery" value="delivery"><span>🛵</span><b>Delivery</b><small>S/ 3 antes de 10pm · S/ 4 desde 10pm</small></label>
-          <label class="delivery-option"><input type="radio" name="delivery-method" id="chk-pickup" value="pickup"><span>🛍️</span><b>Recojo</b><small>Pedido para llevar</small></label>
-          <label class="delivery-option"><input type="radio" name="delivery-method" id="chk-eatin" value="eatin"><span>🍽️</span><b>Local</b><small>Sin taper</small></label>
-        </div>
-        <p class="nota-taper">👉 Elige una opción. 🥡 Taper automático solo en delivery o recojo.</p>
-      </div>
+      <section class="close-total-card close-step" id="close-total-card">
+        <div class="close-step-title"><span>5</span><b>Total y confirmación</b></div>
+        <p id="cart-total">Total: S/ 0.00</p>
+        <p class="nota-delivery">Delivery S/ 3 antes de 10pm · S/ 4 desde 10pm · gratis &gt; S/ 100.</p>
+      </section>
 
-      <p id="cart-total">Total: S/ 0.00</p>
-      <p class="nota-delivery">* Delivery S/ 3 antes de 10pm y S/ 4 desde 10pm (gratis &gt; S/ 100).</p>
+      <button id="btn-register-sale" type="button" class="close-register-main">✅ REGISTRAR / ENVIAR COCINA</button>
+      <p id="error-msg" class="error-msg"></p>
+      <p id="order-save-status"></p>
 
       <div id="boleta-virtual"></div>
       <div id="comanda-cocina"></div>
 
-      <div class="carrito-actions">
-        <button id="btn-clear">Vaciar pedido</button>
+      <div class="secondary-actions-title">Después de registrar, si lo necesitas:</div>
+      <div class="carrito-actions carrito-actions-secondary">
         <button id="btn-print-kitchen" type="button">👨‍🍳 Imprimir comanda</button>
         <button id="btn-print-client" type="button">🧾 Imprimir boleta</button>
-        <button id="btn-register-sale" type="button">✅ REGISTRAR / ENVIAR COCINA</button>
-        <a id="btn-whatsapp" href="#" class="btn disabled">📲 Compartir boleta con cliente</a>
+        <a id="btn-whatsapp" href="#" class="btn disabled">📲 Compartir boleta</a>
+        <button id="btn-clear">🗑️ Vaciar pedido</button>
       </div>
-
-      <p id="error-msg" class="error-msg"></p>
-      <p id="order-save-status"></p>
     </div>
   </div>
+
 
 <div class="bottom-bar-mobile hidden" id="bottom-bar">
   <span id="bottom-total">Total: S/ 0.00</span>
@@ -2685,6 +2790,12 @@ const productSearchStatus = document.getElementById("product-search-status");
 const mozaFastTools = document.getElementById("moza-fast-tools");
 const searchSuggestions = document.getElementById("search-suggestions");
 const searchAddedToast = document.getElementById("search-added-toast");
+const customerNameCard = document.getElementById("customer-name-card");
+const deliveryChoiceCard = document.getElementById("delivery-choice-card");
+const paymentChoiceCard = document.getElementById("payment-choice-card");
+const specialNoteDetails = document.getElementById("special-note-details");
+const btnToggleCash = document.getElementById("btn-toggle-cash");
+const cashDayControls = document.getElementById("cash-day-controls");
 
 function renderMenu(){
   if (!menuContainer) return;
@@ -3248,7 +3359,6 @@ function buildTicket(ctx){
   lines.push(`Pago: ${paymentText(ctx)}`);
   lines.push(`Cliente: ${ctx.name || "No indicado"}`);
   lines.push(`Tipo: ${ctx.deliveryTextPrint}`);
-  if (ctx.comment) lines.push(`Comentario: ${ctx.comment}`);
   lines.push(sep);
   lines.push(center("Gracias por su preferencia"));
   lines.push(center("Vuelva pronto"));
@@ -3371,10 +3481,10 @@ function renderCashDayUI(){
 
   if (CASH_IS_OPEN && ACTIVE_DATE_KEY) {
     cashDayStatus.classList.remove("closed");
-    cashDayStatus.innerHTML = `🟢 Caja abierta: <b>${formatDateKeyHuman(ACTIVE_DATE_KEY)}</b><br><small>Todo pedido registrado caerá en esa fecha de caja, aunque el reloj pase de medianoche. La caja inicial es solo sencillo aparte y NO se suma a la venta.</small>`;
+    cashDayStatus.innerHTML = `🟢 <b>Caja abierta</b> · ${formatDateKeyHuman(ACTIVE_DATE_KEY)}`;
   } else {
     cashDayStatus.classList.add("closed");
-    cashDayStatus.innerHTML = `🔴 Caja sin abrir.<br><small>Fecha sugerida para abrir: <b>${formatDateKeyHuman(fallback)}</b>.</small>`;
+    cashDayStatus.innerHTML = `🔴 <b>Caja cerrada</b> · ${formatDateKeyHuman(fallback)}`;
   }
   if (btnCloseDay) btnCloseDay.disabled = !CASH_IS_OPEN;
 }
@@ -3637,8 +3747,7 @@ async function registerSale(source="MOZA_COCINA"){
 
   ensureBoletaCreated();
   const ctx = getCtx();
-  const errors = getErrors(ctx);
-  if (errors.length) { alert(errors.join("\n")); return false; }
+  if (guideToFirstOrderError(ctx)) return false;
 
   const activeDateKey = await ensureOperationalDayOpen();
   if (!activeDateKey) return false;
@@ -3788,10 +3897,6 @@ function buildCustomerReceiptHtml(ctx){
           <div>
             <span class="cr-label">👤 Cliente</span>
             <span class="cr-value">${ctx.name || "No indicado"}</span>
-          </div>
-          <div>
-            <span class="cr-label">📝 Comentario</span>
-            <span class="cr-value">${ctx.comment || "Sin comentarios"}</span>
           </div>
         </div>
       </div>
@@ -3984,6 +4089,14 @@ function clearCart(){
 function startNewOrder(){
   clearCart();
 
+  if(specialNoteDetails) specialNoteDetails.open=false;
+  if(cashDayControls) cashDayControls.classList.remove("show");
+  if(btnToggleCash){
+    btnToggleCash.setAttribute("aria-expanded","false");
+    btnToggleCash.textContent="⚙️ Caja";
+  }
+  clearCloseoutAttention();
+
   if(productSearch){
     productSearch.value="";
   }
@@ -3999,6 +4112,75 @@ function startNewOrder(){
 }
 
 function scrollToWithOffset(el, offset=STICKY_OFFSET){ if(!el) return; const y = el.getBoundingClientRect().top + window.pageYOffset - offset; window.scrollTo({top:y, behavior:"smooth"}); }
+
+function clearCloseoutAttention(){
+  [customerNameCard,deliveryChoiceCard,paymentChoiceCard].forEach(el=>{
+    if(el) el.classList.remove("validation-attention","name-attention");
+  });
+  if(inputName) inputName.classList.remove("name-attention-input");
+}
+function pulseElement(el, className="validation-attention"){
+  if(!el) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+  setTimeout(()=>el.classList.remove(className),1800);
+}
+function openOrderCloseout(){
+  if(!cart.length){
+    alert("Agrega productos antes de revisar el pedido.");
+    return;
+  }
+  clearCloseoutAttention();
+  if(customerNameCard) customerNameCard.classList.add("name-attention");
+  if(inputName) inputName.classList.add("name-attention-input");
+
+  setTimeout(()=>{
+    scrollToWithOffset(customerNameCard || document.getElementById("carrito"),68);
+    setTimeout(()=>{
+      if(inputName && !CURRENT_ORDER_LOCKED){
+        try{
+          inputName.focus({preventScroll:true});
+          if(inputName.value) inputName.select();
+        }catch(e){ inputName.focus(); }
+      }
+    },320);
+  },30);
+
+  setTimeout(()=>{
+    if(customerNameCard) customerNameCard.classList.remove("name-attention");
+    if(inputName) inputName.classList.remove("name-attention-input");
+  },2400);
+}
+function guideToFirstOrderError(ctx){
+  clearCloseoutAttention();
+
+  if(!ctx.hasDeliveryChoice){
+    if(errorMsg) errorMsg.textContent="⚠️ Elige Delivery, Recojo o Local.";
+    pulseElement(deliveryChoiceCard);
+    setTimeout(()=>scrollToWithOffset(deliveryChoiceCard,68),40);
+    return true;
+  }
+
+  if(ctx.paymentMethod==="mixto"){
+    const sum=round2(ctx.mixedYape + ctx.mixedCash);
+    if(Math.abs(sum-ctx.total)>0.009){
+      if(errorMsg) errorMsg.textContent=`⚠️ Pago mixto no cuadra. Total ${money(ctx.total)} · Ingresado ${money(sum)}.`;
+      pulseElement(paymentChoiceCard);
+      setTimeout(()=>{
+        scrollToWithOffset(paymentChoiceCard,68);
+        setTimeout(()=>{
+          if(mixedYapeInput && !mixedYapeInput.value) mixedYapeInput.focus();
+          else if(mixedCashInput) mixedCashInput.focus();
+        },300);
+      },40);
+      return true;
+    }
+  }
+
+  if(errorMsg) errorMsg.textContent="";
+  return false;
+}
 
 renderMenu();
 setupCategoryFiltering();
@@ -4029,16 +4211,27 @@ if(btnClearSearch){
 document.addEventListener("pointerdown",e=>{
   if(!mozaFastTools?.contains(e.target)) closeSearchSuggestions();
 });
+if (btnToggleCash && cashDayControls){
+  btnToggleCash.addEventListener("click",()=>{
+    const open = !cashDayControls.classList.contains("show");
+    cashDayControls.classList.toggle("show",open);
+    btnToggleCash.setAttribute("aria-expanded",String(open));
+    btnToggleCash.textContent = open ? "✕ Cerrar" : "⚙️ Caja";
+  });
+}
 if (btnClear) btnClear.addEventListener("click", clearCart);
-if (bottomVerPedido) bottomVerPedido.addEventListener("click", () => scrollToWithOffset(document.getElementById("carrito")));
+if (bottomVerPedido) bottomVerPedido.addEventListener("click", openOrderCloseout);
 if (inputName) inputName.addEventListener("input", renderCart);
 if (inputComment) inputComment.addEventListener("input", renderCart);
-paymentRadios.forEach(r => r.addEventListener("change", renderCart));
+paymentRadios.forEach(r => r.addEventListener("change", () => {
+  if(paymentChoiceCard) paymentChoiceCard.classList.remove("validation-attention");
+  renderCart();
+}));
 if (mixedYapeInput) mixedYapeInput.addEventListener("input", renderCart);
 if (mixedCashInput) mixedCashInput.addEventListener("input", renderCart);
-if (chkDelivery) chkDelivery.addEventListener("change", () => { if(chkDelivery.checked) setOrderType("delivery"); else renderCart(); });
-if (chkPickup) chkPickup.addEventListener("change", () => { if(chkPickup.checked) setOrderType("pickup"); else renderCart(); });
-if (chkEatIn) chkEatIn.addEventListener("change", () => { if(chkEatIn.checked) setOrderType("eatin"); else renderCart(); });
+if (chkDelivery) chkDelivery.addEventListener("change", () => { if(deliveryChoiceCard) deliveryChoiceCard.classList.remove("validation-attention"); if(chkDelivery.checked) setOrderType("delivery"); else renderCart(); });
+if (chkPickup) chkPickup.addEventListener("change", () => { if(deliveryChoiceCard) deliveryChoiceCard.classList.remove("validation-attention"); if(chkPickup.checked) setOrderType("pickup"); else renderCart(); });
+if (chkEatIn) chkEatIn.addEventListener("change", () => { if(deliveryChoiceCard) deliveryChoiceCard.classList.remove("validation-attention"); if(chkEatIn.checked) setOrderType("eatin"); else renderCart(); });
 if (btnPrintKitchen) btnPrintKitchen.addEventListener("click", () => {
   if (!cart.length) return alert("No hay pedido para imprimir.");
   ensureBoletaCreated();
