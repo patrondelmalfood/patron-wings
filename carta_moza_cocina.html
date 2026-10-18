@@ -2191,7 +2191,7 @@ body{
 <body>
   <div class="bg-rayos"></div>
   <div class="bg-estrellas"></div>
-  <div class="gif-dinero"><img src="dinero.gif" alt="Dinero cayendo"></div>
+  
 
   <div class="page-content">
     <div class="header">
@@ -2516,7 +2516,7 @@ function getSauceMaxForItemName(name){
   if (name.includes("Presa broaster extra")) return 1;
   return 0;
 }
-function isItemCountsForTaper(id){ return !DRINK_IDS.includes(Number(id)) && !SAUCE_EXTRA_IDS.includes(Number(id)); }
+function isItemCountsForTaper(id){ return !DRINK_IDS.includes(Number(id)) && !SAUCE_EXTRA_IDS.includes(Number(id)) && ![92,93,94].includes(Number(id)); }
 function getTaperPerUnit(id){
   id = Number(id);
   if (id === EXTRA_WING_ID) return 0;
@@ -2711,7 +2711,8 @@ const SECTIONS = [
           { id: 28, name: "Huevo extra",                       price: 3,  desc: "", cardImg: "Huevo extra.png" },
           { id: 39, name: "Ají adicional",                     price: 1,  desc: "" },
           { id: 40, name: "Mayonesa adicional",                price: 1,  desc: "" },
-          { id: 41, name: "Ketchup adicional",                 price: 1,  desc: "" }
+          { id: 41, name: "Ketchup adicional",                 price: 1,  desc: "" },
+          { id: 94, name: "Táper extra",                       price: 1,  desc: "Envase adicional solicitado por el cliente", cardImg: "extra-taper.png" }
         ]
       },
       {
@@ -2722,6 +2723,8 @@ const SECTIONS = [
         items: [
           { id: 37, name: "Gaseosa 1L Coca Cola / Inca Kola",           price: 9.0, desc: "", cardImg: "bebida-gaseosa-1l.png" },
           { id: 35, name: "Gaseosa 600ml Coca Cola / Inca Kola",        price: 4.5, desc: "", cardImg: "bebida-gaseosa-600ml.png" },
+          { id: 92, name: "Gaseosa Guaraná 500ml",                    price: 3.0, desc: "", cardImg: "bebida-guarana-500ml.png" },
+          { id: 93, name: "Agua mineral Cielo 500ml",                 price: 2.0, desc: "", cardImg: "bebida-cielo-500ml.png" },
           { id: 42, name: "Gaseosa vidrio 296ml Coca Cola / Inca Kola", price: 2.5, desc: "", cardImg: "bebida-gaseosa-vidrio-296ml.png" },
           { id: 31, name: "Jarra de chicha 1L",                        price: 10,  desc: "", cardImg: "Jarra de chicha 1L.png" },
           { id: 30, name: "Jarra de maracuyá 1L",                      price: 10,  desc: "", cardImg: "Jarra de maracuyá 1L.png" },
