@@ -2703,14 +2703,17 @@ body.home-screen .app-category-card span small{
   body{padding-bottom:10px!important}
   .app-category-card{cursor:pointer}
   .app-category-card:active{transform:scale(.985)}
+  body.home-screen .title-line{animation:none!important; color:#ffe8a3; text-shadow:0 0 8px rgba(255,159,28,.45)!important}
+  @media (prefers-reduced-motion:reduce){
+    body.home-screen .bg-estrellas{display:none!important}
+    body.home-screen, body.home-screen *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
 </style>
 
 </head>
 <body>
 
-  <div class="bg-rayos"></div>
   <div class="bg-estrellas"></div>
-  <div class="gif-dinero"><img src="dinero.gif" alt="Dinero cayendo"></div>
 
   <div class="page-content">
     <div class="header compact-home-header">
@@ -2735,11 +2738,11 @@ body.home-screen .app-category-card span small{
 
     <div class="hero hero-home-app hero-carousel" id="heroCarousel">
       <div class="hero-slides">
-        <img class="hero-slide is-active" src="portada1.png" alt="Portada 1 El Patrón del Mal">
-        <img class="hero-slide" src="portada2.png" alt="Portada 2 El Patrón del Mal">
-        <img class="hero-slide" src="portada3.png" alt="Portada 3 El Patrón del Mal">
-        <img class="hero-slide" src="portada4.png" alt="Portada 4 El Patrón del Mal">
-        <img class="hero-slide" src="portada5.png" alt="Portada 5 El Patrón del Mal">
+        <img class="hero-slide is-active" fetchpriority="high" decoding="async" src="portada1.png" alt="Portada 1 El Patrón del Mal">
+        <img class="hero-slide" fetchpriority="low" decoding="async" src="portada2.png" alt="Portada 2 El Patrón del Mal">
+        <img class="hero-slide" fetchpriority="low" decoding="async" src="portada3.png" alt="Portada 3 El Patrón del Mal">
+        <img class="hero-slide" fetchpriority="low" decoding="async" src="portada4.png" alt="Portada 4 El Patrón del Mal">
+        <img class="hero-slide" fetchpriority="low" decoding="async" src="portada5.png" alt="Portada 5 El Patrón del Mal">
       </div>
       <div class="hero-overlay-copy">
         <strong>Sabor callejero.</strong>
@@ -2771,43 +2774,43 @@ body.home-screen .app-category-card span small{
     <section class="app-category-list">
 
   <a href="./carta_carrito.html?cat=combos" class="app-category-card">
-    <img src="cat-combos.png" onerror="this.onerror=null;this.src='cat-alitas.png';" alt="Combos y Promociones">
+    <img decoding="async" src="cat-combos.png" onerror="this.onerror=null;this.src='cat-alitas.png';" alt="Combos y Promociones">
     <span><strong>Combos y Promociones 🔥</strong><small>Ofertas para compartir y pedir hoy</small></span>
     <b>›</b>
   </a>
 
   <a href="./carta_carrito.html?cat=alitas" class="app-category-card">
-    <img src="cat-alitas.png" alt="Alitas y Patitas Broster">
+    <img decoding="async" src="cat-alitas.png" alt="Alitas y Patitas Broster">
     <span><strong>Alitas - Patitas Broster 🍗</strong><small>Elige tus alitas, patitas y salsa favorita</small></span>
     <b>›</b>
   </a>
 
   <a href="./carta_carrito.html?cat=hamburguesas" class="app-category-card">
-    <img src="cat-hamburguesa.png" alt="Burger y Wrap">
+    <img decoding="async" src="cat-hamburguesa.png" alt="Burger y Wrap">
     <span><strong>Burger - Wrap 🍔🌯</strong><small>Burgers, wraps, papas y cremas</small></span>
     <b>›</b>
   </a>
 
   <a href="./carta_carrito.html?cat=cartel" class="app-category-card">
-    <img src="cat-cartel.png" alt="Mostritos y Broaster">
+    <img loading="lazy" decoding="async" src="cat-cartel.png" alt="Mostritos y Broaster">
     <span><strong>Mostritos y Broaster 🍗</strong><small>Chaufa, papas, presas y combos</small></span>
     <b>›</b>
   </a>
 
   <a href="./carta_carrito.html?cat=torres" class="app-category-card">
-    <img src="cat-torres.png" onerror="this.onerror=null;this.src='cat-cartel.png';" alt="Torres del Cartel">
+    <img loading="lazy" decoding="async" src="cat-torres.png" onerror="this.onerror=null;this.src='cat-cartel.png';" alt="Torres del Cartel">
     <span><strong>Torres del Cartel 🗼</strong><small>Torres brutales para compartir</small></span>
     <b>›</b>
   </a>
 
   <a href="./carta_carrito.html?cat=extras" class="app-category-card">
-    <img src="cat-extras.png" alt="Papas, cremas y extras">
+    <img loading="lazy" decoding="async" src="cat-extras.png" alt="Papas, cremas y extras">
     <span><strong>Papas, cremas y extras ➕</strong><small>Porciones, piqueos, cremas y adicionales</small></span>
     <b>›</b>
   </a>
 
   <a href="./carta_carrito.html?cat=bebidas" class="app-category-card">
-    <img src="cat-bebidas.png" alt="Bebidas, Tragos y Frappés">
+    <img loading="lazy" decoding="async" src="cat-bebidas.png" alt="Bebidas, Tragos y Frappés">
     <span><strong>Bebidas, Tragos y Frappés 🥤</strong><small>Gaseosas, frozen, tragos y frappés</small></span>
     <b>›</b>
   </a>
@@ -2820,6 +2823,7 @@ body.home-screen .app-category-card span small{
       <div><span>👍</span><b>Calidad</b><small>Siempre premium</small></div>
     </div>
 
+  </div><!-- .page-content -->
 
 <script>
 (function(){
@@ -2852,9 +2856,13 @@ body.home-screen .app-category-card span small{
     };
     const start=()=>{
       if(timer) clearInterval(timer);
-      timer=setInterval(()=>show(current+1),3500);
+      timer=null;
+      if(!document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        timer=setInterval(()=>show(current+1),3500);
+      }
     };
     dots.forEach((d,i)=>d.addEventListener("click",()=>{show(i);start();}));
+    document.addEventListener("visibilitychange",start);
     show(0);
     start();
   }
