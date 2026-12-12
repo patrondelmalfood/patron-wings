@@ -223,8 +223,19 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
 
     <div class="section-title">💰 Cierre económico semanal</div>
     <div class="card">
-      <div class="note" style="margin:0 0 12px">Los <b>insumos y mercadería</b> se suman automáticamente desde “Compras rápidas”. Los demás gastos los escribes tú porque pueden cambiar cada semana. <b>Mini Socia July inicia en S/100, pero también se puede editar.</b></div>
+      <div class="note" style="margin:0 0 12px">Los <b>insumos y mercadería</b> se suman automáticamente desde “Compras rápidas”. Activa el cálculo de personal y gastos recurrentes para esta semana. Los gastos históricos siguen intactos. Este resultado resta compras, no consumo real de inventario.</div>
 
+      <div class="card no-print" id="staffPanel" style="margin-bottom:12px">
+        <strong>Personal y gastos recurrentes</strong>
+        <div class="note">Marca los días realmente trabajados. Los días sin marcar no generan sueldo. Guarda al terminar.</div>
+        <button type="button" id="staffActivate" class="btn" style="margin:8px 0">Usar cálculo automático en esta semana</button>
+        <div id="staffAuto" hidden>
+          <div style="overflow:auto"><table><thead><tr><th>Día</th><th>Cocinero</th><th>Ayudante</th><th>Extra</th><th>Mototaxi</th></tr></thead><tbody id="staffDays"></tbody></table></div>
+          <button type="button" id="staffAll" class="btn" style="margin:8px 0">Marcar semana corrida (7 días)</button>
+          <details><summary>Editar tarifas y gastos mensuales</summary><div class="expense-grid" id="staffRates"></div></details>
+          <div class="note" id="staffHint"></div>
+        </div>
+      </div>
       <div class="expense-grid">
         <div class="expense-card auto-expense">
           <strong>🛒 Insumos y mercadería</strong>
@@ -257,7 +268,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
           <div class="note">S/100 por defecto; editable.</div>
         </div>
         <div class="expense-card">
-          <strong>🧾 Otros gastos</strong>
+          <strong>🧾 Otros gastos (incluye contador e impuestos en modo automático)</strong>
           <input id="expOther" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
         </div>
       </div>
@@ -265,7 +276,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
       <div class="result-box">
         <div class="result-line"><small>Ventas</small><b id="rSales">S/ 0.00</b></div>
         <div class="result-line"><small>Gastos totales</small><b id="rExpenses">S/ 0.00</b></div>
-        <div class="result-line profit" id="profitBox"><small>Resultado semanal</small><b id="rProfit">S/ 0.00</b></div>
+        <div class="result-line profit" id="profitBox"><small>Saldo semanal (ventas menos compras y gastos)</small><b id="rProfit">S/ 0.00</b></div>
         <div class="result-line"><small>Resultado sobre ventas</small><b id="rMargin">0.0%</b></div>
       </div>
 
@@ -605,8 +616,26 @@ function renderPurchases(rows){
   els.purchaseNote.textContent=`${normal.length} registro(s) · Total automático de insumos y mercadería: ${money(supplies)}`;
 }
 
+const STAFF_MARK="PDM_STAFF_V1:";
+const staffKeys=["cook","helper","extra","taxi"];
+const rateLabels={cook:"Cocinero / día",helper:"Ayudante / día",extra:"Extra / día",taxi:"Mototaxi / día",rent:"Alquiler / mes",light:"Luz / mes",gas:"Gas / mes",internet:"Internet / mes",accountant:"Contador / mes",tax:"Impuestos / mes",july:"Administradora / semana",other:"Otros / semana"};
+let staffConfig=null, staffLoadedWeek="";
+function defaultStaff(){return {days:Array.from({length:7},()=>[false,false,false,false]),rates:{cook:65,helper:40,extra:30,taxi:4,rent:currentMondayKey>="2027-01-01"?800:700,light:260,gas:180,internet:65,accountant:150,tax:100,july:100,other:0},rentDefault:true};}
+function validStaff(c){return c&&Array.isArray(c.days)&&c.days.length===7&&c.days.every(d=>Array.isArray(d)&&d.length===4&&d.every(x=>typeof x==="boolean"))&&c.rates&&Object.keys(rateLabels).every(k=>Number.isFinite(c.rates[k])&&c.rates[k]>=0);}
+function calcStaff(c,week){const r=c.rates;const result={staff:0,rent:0,light:0,gas:0,internet:0,july:r.july,other:r.other};
+ c.days.forEach(d=>d.forEach((on,i)=>{if(on)result.staff+=r[staffKeys[i]]}));
+ for(let i=0;i<7;i++){const d=addDays(dateFromKey(week),i), days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); const rent=c.rentDefault?(dateKey(d)>="2027-01-01"?800:700):r.rent; result.rent+=rent/days;for(const k of ["light","gas","internet"])result[k]+=r[k]/days;result.other+=(r.accountant+r.tax)/days;}
+ return Object.fromEntries(Object.entries(result).map(([k,v])=>[k,round2(v)]));}
+function applyStaff(){if(!staffConfig)return;const v=calcStaff(staffConfig,currentMondayKey);expenseMap.forEach(([k,l,id])=>$(id).value=v[k].toFixed(2));$("staffHint").textContent="Personal + mototaxi: "+money(v.staff)+" · Contador e impuestos incluidos en Otros. Prorrateo por días del mes. Días marcados: "+staffConfig.days.filter(d=>d.some(Boolean)).length+"/7. Los días sin marcar se consideran sin gasto de personal.";recalc();}
+function renderStaff(){const on=!!staffConfig;$("staffAuto").hidden=!on;$("staffActivate").hidden=on;expenseMap.forEach(([k,l,id])=>$(id).readOnly=on);if(!on)return;
+ $("staffDays").innerHTML=staffConfig.days.map((d,i)=>`<tr><td>${dayNames[(i+1)%7]} ${dateKey(addDays(dateFromKey(currentMondayKey),i)).slice(5)}</td>${d.map((v,j)=>`<td><input type="checkbox" aria-label="${staffKeys[j]} día ${i+1}" data-day="${i}" data-person="${j}" ${v?"checked":""} style="width:22px;height:22px"></td>`).join("")}</tr>`).join("");
+ $("staffRates").innerHTML=Object.entries(rateLabels).map(([k,l])=>`<label>${l}<input type="number" min="0" step="0.01" data-rate="${k}" value="${staffConfig.rates[k]}"></label>`).join("");applyStaff();}
+$("staffActivate").addEventListener("click",()=>{if(!currentMondayKey||staffLoadedWeek!==currentMondayKey)return;if(currentWeekSnapshot&&!confirm("Esta semana ya tiene cierre. ¿Activar cálculo sin modificar el cierre guardado?"))return;if(!confirm("¿Activar cálculo? Los gastos manuales de esta semana se reemplazarán al guardar. Revisa los días y los importes."))return;staffConfig=defaultStaff();expenseDirty=true;renderStaff();});
+$("staffDays").addEventListener("change",e=>{const el=e.target;if(!staffConfig||el.dataset.day===undefined)return;staffConfig.days[Number(el.dataset.day)][Number(el.dataset.person)]=el.checked;expenseDirty=true;applyStaff();});
+$("staffRates").addEventListener("input",e=>{const el=e.target,k=el.dataset.rate;if(!staffConfig||!k||el.value===""||!Number.isFinite(Number(el.value))||Number(el.value)<0)return;staffConfig.rates[k]=Number(el.value);if(k==="rent")staffConfig.rentDefault=false;expenseDirty=true;applyStaff();});
+$("staffAll").addEventListener("click",()=>{if(!staffConfig)return;staffConfig.days=Array.from({length:7},(_,i)=>[true,true,i>=5,true]);expenseDirty=true;renderStaff();});
 function loadManualExpensesFromRows(rows,force=false){
-  if(expenseDirty&&!force)return;
+  if(expenseDirty&&!force&&staffLoadedWeek===currentMondayKey)return;
   const weekRows=(rows||[]).filter(r=>String(r.source||"")==="weekly_expense"&&String(r.date_key||"")===currentMondayKey);
   const byKey=new Map(weekRows.map(r=>[String(r.receipt_number||""),r]));
   expenseMap.forEach(([key,label,inputId])=>{
@@ -614,6 +643,9 @@ function loadManualExpensesFromRows(rows,force=false){
     const def=key==="july"?100:0;
     $(inputId).value=(r?safeNum(r.cost):def).toFixed(2);
   });
+  staffLoadedWeek=currentMondayKey;staffConfig=null;
+  const note=String(byKey.get("staff")?.note||"");if(note.startsWith(STAFF_MARK)){try{const c=JSON.parse(note.slice(STAFF_MARK.length));if(validStaff(c))staffConfig=c;}catch(e){console.warn(e);}}
+  renderStaff();
   expenseDirty=false;
   els.expenseStatus.textContent=weekRows.length?`✅ Gastos manuales guardados para esta semana (${weekRows.length} conceptos).`:"Aún no hay cierre de gastos manuales guardado para esta semana.";
 }
@@ -909,6 +941,7 @@ window.editManualDay=async function(k){
 };
 
 async function saveWeekSnapshot(){
+  if(expenseDirty){alert("Primero guarda los gastos de esta semana.");return;}
   const {start,end,sun}=weekRange();
   const today=new Date();today.setHours(0,0,0,0);
   const weekEnded=today>=sun;
@@ -1057,33 +1090,38 @@ async function loadMonthlySummary(){
 
 
 async function saveWeeklyExpenses(){
-  if(!currentMondayKey)return;
+  if(!currentMondayKey||staffLoadedWeek!==currentMondayKey)return;
+  if(staffConfig){if(!validStaff(staffConfig)||[...$("staffRates").querySelectorAll("input")].some(e=>e.value===""||!e.checkValidity())){alert("Revisa las tarifas.");return;}applyStaff();}
+  const saveKey=currentMondayKey;
   els.btnSaveExpenses.disabled=true;els.expenseStatus.textContent="Guardando gastos semanales...";
   try{
     const now=new Date().toISOString();
     const rows=expenseMap.map(([key,label,id])=>({
       id:`WEEK_${currentMondayKey.replaceAll("-","")}_${key.toUpperCase()}`,
       date_key:currentMondayKey,
-      product:label,qty:1,unit:"semana",cost:safeNum($(id).value),note:`Gasto manual semanal - ${currentMondayKey}`,
+      product:label,qty:1,unit:"semana",cost:safeNum($(id).value),note:key==="staff"&&staffConfig?STAFF_MARK+JSON.stringify(staffConfig):`Gasto manual semanal - ${currentMondayKey}`,
       category:label,supplier:null,receipt_number:key,payment_method:null,
       purchase_group_id:`WEEK_${currentMondayKey.replaceAll("-","")}`,receipt_image_url:null,source:"weekly_expense",created_at:now
     }));
     const {error}=await sb.from(PURCHASES_TABLE).upsert(rows,{onConflict:"id"});
     if(error)throw error;
-    expenseDirty=false;els.expenseStatus.textContent="✅ Gastos semanales guardados correctamente.";await refresh(true);
+    if(currentMondayKey===saveKey){expenseDirty=false;els.expenseStatus.textContent="✅ Gastos semanales guardados correctamente.";await refresh(true);}
   }catch(e){console.error(e);els.expenseStatus.textContent="❌ No se pudieron guardar: "+(e.message||String(e));}
   finally{els.btnSaveExpenses.disabled=false}
 }
 
+let refreshVersion=0;
 async function refresh(forceExpenses=false){
+  const version=++refreshVersion;
   if(!logged)return;setLive(false,"Actualizando...");
   try{
-    const {start,end}=weekRange();currentMondayKey=start;
+    const {start,end}=weekRange();if(currentMondayKey!==start){staffConfig=null;$("staffAuto").hidden=true;$("staffActivate").hidden=true;}currentMondayKey=start;
     const [closings,orders,purchases]=await Promise.all([
       fetchClosings(start,end),
       fetchOrders(start,end),
       fetchPurchases(start,end)
     ]);
+    if(version!==refreshVersion||weekRange().start!==start)return;
     currentWeekClosings=closings||[];
     currentWeekOrdersRows=orders||[];
     currentWeekPurchases=purchases||[];
