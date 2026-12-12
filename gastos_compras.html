@@ -21,7 +21,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(
 label{display:block;font-size:12px;color:#cbd5e1;font-weight:900;margin-bottom:5px}
 input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;font-size:14px}
 textarea{min-height:66px;resize:vertical}
-button,.btn{border:0;border-radius:12px;padding:10px 12px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+[hidden]{display:none!important} button,.btn{border:0;border-radius:12px;padding:10px 12px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn-gold{background:var(--gold);color:#111827} .btn-blue{background:#0284c7;color:#fff} .btn-green{background:#16a34a;color:#fff} .btn-red{background:#dc2626;color:#fff} .btn-dark{background:#1f2937;color:#fff;border:1px solid #334155} .btn-purple{background:#7c3aed;color:#fff}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .title{font-size:17px;color:#fde68a;font-weight:900;margin:6px 0 10px}
@@ -43,7 +43,7 @@ th,td{padding:9px;border-bottom:1px dashed var(--line);font-size:12px;text-align
     <img src="LOGO.jpg" class="logo" alt="Logo">
     <div>
       <h1>⚡ Compras rápidas</h1>
-      <div class="sub">Registra solo lo necesario: fecha, categoría, proveedor, boleta y monto total.</div>
+      <div class="sub">Elige producto, cantidad y precio. El inventario se actualiza desde la misma compra.</div>
     </div>
     <div class="top-actions">
       <a class="btn btn-dark" href="accesos_internos.html">← Accesos</a>
@@ -73,7 +73,9 @@ th,td{padding:9px;border-bottom:1px dashed var(--line);font-size:12px;text-align
       <div><label>N.º boleta / nota (opcional)</label><input id="receipt" placeholder="Ej: 58815"></div>
     </div>
 
-    <div class="grid2" style="margin-top:10px">
+    <div class="grid2" style="margin-top:10px"><div><label>Producto (opcional para gasto rápido)</label><select id="product"></select></div><div><label>Presentación</label><div id="unitLabel" class="note">—</div></div></div>
+<div class="grid" id="detailFields" style="margin-top:10px" hidden><div><label>Cantidad</label><input id="qty" type="number" min="0.001" step="any" value="1"></div><div><label>Precio por presentación (S/)</label><input id="unitPrice" type="number" min="0" step="any"></div><div><label>Flete total (S/)</label><input id="freight" type="number" min="0" step="0.01" value="0"></div><div class="note" id="stockHint"></div></div>
+<div class="grid2" style="margin-top:10px">
       <div>
         <label>Monto TOTAL pagado S/</label>
         <input id="total" type="number" min="0" step="0.01" placeholder="0.00" style="font-size:22px;font-weight:900">
@@ -90,11 +92,11 @@ th,td{padding:9px;border-bottom:1px dashed var(--line);font-size:12px;text-align
       <button class="btn-green" id="btnSave" type="button">✅ Guardar gasto</button>
       <button class="btn-dark" id="btnClear" type="button">Limpiar</button>
     </div>
-    <div class="status" id="saveStatus">Completa el monto total y guarda. No necesitas detallar cada producto.</div>
+    <div class="status" id="saveStatus">Selecciona un producto para actualizar stock o registra un monto rápido sin stock.</div>
   </div>
 
   <div class="card">
-    <div class="title">📷 Foto opcional para leer fecha + N.º + total</div>
+    <details><summary class="title">📷 Leer comprobante (opcional)</summary>
     <div class="note" style="margin-bottom:10px"><b>No necesitas pasar la boleta por otra IA.</b> Si quieres, toma la foto aquí y el sistema intentará completar solo fecha, número y total. Si falla, corriges esos 3 datos manualmente. <b>La foto se usa solo para leer y no se guarda.</b></div>
     <div class="photo-grid">
       <div>
@@ -106,7 +108,7 @@ th,td{padding:9px;border-bottom:1px dashed var(--line);font-size:12px;text-align
         <div id="ocrStatus" class="status">Opcional.</div>
       </div>
     </div>
-  </div>
+  </details></div>
 
   <div class="card">
     <div class="title">📚 Gastos registrados del día</div>
@@ -120,7 +122,7 @@ th,td{padding:9px;border-bottom:1px dashed var(--line);font-size:12px;text-align
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <script>
 const SUPABASE_URL="https://defdwzzewzfjuseozwkn.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_ybJZO45G37nMvSHwQYfIhA_qWi9UR0K";
@@ -128,6 +130,8 @@ const TABLE="daily_purchases";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false}});
 const $=id=>document.getElementById(id);
 let selectedFile=null, currentRows=[];
+const CATALOG=[{"category": "Pollo", "name": "Alitas NAT", "unit": "kg", "price": 9.5, "key": "wingsKg", "factor": 1}, {"category": "Pollo", "name": "Pechuga para crispy", "unit": "kg", "price": null, "key": "breastKg", "factor": 1}, {"category": "Pollo", "name": "Presas broster", "unit": "unidad", "price": null, "key": "broasterPieces", "factor": 1}, {"category": "Pollo", "name": "Patitas broster", "unit": "unidad", "price": null, "key": "patitasPieces", "factor": 1}, {"category": "Pollo", "name": "Pechuga a la plancha", "unit": "porción", "price": null, "key": "breastPortions", "factor": 1}, {"category": "Carne", "name": "Carne burger", "unit": "kg", "price": 18.333333333333332, "key": "burgerMeat", "factor": 7.142857142857143}, {"category": "Carne", "name": "Pan burger", "unit": "paquete de 12", "price": 7.5, "key": "burgerBuns", "factor": 12}, {"category": "Carne", "name": "Hotdog", "unit": "paquete de 14", "price": 12, "key": "hotdog", "factor": 14}, {"category": "Carne", "name": "Chorizo", "unit": "paquete de 10", "price": 11, "key": "chorizo", "factor": 10}, {"category": "Carne", "name": "Tocino", "unit": "paquete 250 g", "price": 10.5, "key": "tocino", "factor": 10}, {"category": "Carne", "name": "Queso suizo", "unit": "paquete 250 g", "price": 6.5, "key": "swissCheeseKg", "factor": 0.25}, {"category": "Carne", "name": "Nuggets ARO", "unit": "bolsa 110 unidades", "price": 39.9, "key": "nuggetsUnits", "factor": 110}, {"category": "Carne", "name": "Jamón", "unit": "250 g", "price": 3, "key": "", "factor": 0}, {"category": "Verduras", "name": "Limón", "unit": "25 unidades", "price": 4, "key": "", "factor": 0}, {"category": "Verduras", "name": "Rocoto", "unit": "kg", "price": 5, "key": "", "factor": 0}, {"category": "Verduras", "name": "Ají limo", "unit": "compra", "price": 4, "key": "", "factor": 0}, {"category": "Verduras", "name": "Cebolla", "unit": "kg", "price": 2.5, "key": "", "factor": 0}, {"category": "Verduras", "name": "Tomate", "unit": "kg", "price": 2.5, "key": "", "factor": 0}, {"category": "Verduras", "name": "Lechuga", "unit": "unidad", "price": 2.5, "key": "", "factor": 0}, {"category": "Verduras", "name": "Repollo", "unit": "unidad", "price": 4, "key": "", "factor": 0}, {"category": "Verduras", "name": "Culantro", "unit": "compra", "price": 2.5, "key": "", "factor": 0}, {"category": "Verduras", "name": "Ajo pelado", "unit": "250 g", "price": 3, "key": "", "factor": 0}, {"category": "Verduras", "name": "Cebolla china", "unit": "compra", "price": 2, "key": "", "factor": 0}, {"category": "Verduras", "name": "Kion", "unit": "compra", "price": 3, "key": "", "factor": 0}, {"category": "Verduras", "name": "Pepino", "unit": "unidad", "price": 1, "key": "", "factor": 0}, {"category": "Verduras", "name": "Zanahoria", "unit": "kg", "price": 4.5, "key": "", "factor": 0}, {"category": "Verduras", "name": "Maracuyá", "unit": "kg", "price": 3.5, "key": "", "factor": 0}, {"category": "Insumos", "name": "Papa prefrita", "unit": "bolsa 2.5 kg", "price": 14.9, "key": "potatoPrefritaKg", "factor": 2.5}, {"category": "Insumos", "name": "Arroz", "unit": "bolsa 5 kg", "price": 19, "key": "riceKg", "factor": 5}, {"category": "Insumos", "name": "Huevos", "unit": "bandeja 30", "price": 12.5, "key": "eggs", "factor": 30}, {"category": "Insumos", "name": "Wantán", "unit": "paquete 40", "price": 6, "key": "wontonSheets", "factor": 40}, {"category": "Insumos", "name": "Rapiditas XL", "unit": "paquete 6", "price": 9, "key": "wrapTortillas", "factor": 6}, {"category": "Insumos", "name": "MacBell", "unit": "caja 4 kg", "price": 41, "key": "mayoBaseKg", "factor": 4}, {"category": "Insumos", "name": "Mostaza", "unit": "2 kg", "price": 12, "key": "mustardKg", "factor": 2}, {"category": "Insumos", "name": "Leche", "unit": "6 latas", "price": 22, "key": "gloriaMilk390", "factor": 6}, {"category": "Insumos", "name": "Chuño", "unit": "12.5 kg", "price": 79, "key": "", "factor": 0}, {"category": "Insumos", "name": "Harina", "unit": "medio saco", "price": 54, "key": "", "factor": 0}, {"category": "Insumos", "name": "Azúcar", "unit": "5 kg", "price": 16.5, "key": "brownSugarKg", "factor": 5}, {"category": "Insumos", "name": "Vinagre", "unit": "botella", "price": 2.5, "key": "", "factor": 0}, {"category": "Insumos", "name": "Ajinomoto", "unit": "500 g", "price": 4, "key": "ajinomotoKg", "factor": 0.5}, {"category": "Insumos", "name": "Sal", "unit": "unidad", "price": 1, "key": "", "factor": 0}, {"category": "Insumos", "name": "Pimienta", "unit": "125 g", "price": 5.9, "key": "pepperGr", "factor": 125}, {"category": "Insumos", "name": "Comino", "unit": "125 g", "price": 4, "key": "", "factor": 0}, {"category": "Insumos", "name": "Galletas GN", "unit": "caja 40", "price": 12.5, "key": "", "factor": 0}, {"category": "Insumos", "name": "Salsa de ostión", "unit": "botella", "price": 13, "key": "oysterSauceBottles", "factor": 1}, {"category": "Insumos", "name": "Sillao", "unit": "compra", "price": 3.5, "key": "", "factor": 0}, {"category": "Insumos", "name": "Aceite ajonjolí", "unit": "botella", "price": 7.5, "key": "sesameOilBottles", "factor": 1}, {"category": "Insumos", "name": "Orégano", "unit": "125 g", "price": 3, "key": "", "factor": 0}, {"category": "Insumos", "name": "Paprika", "unit": "kg", "price": 20, "key": "paprikaGr", "factor": 1000}, {"category": "Insumos", "name": "Ajo en polvo", "unit": "kg", "price": 30, "key": "garlicPowderGr", "factor": 1000}, {"category": "Insumos", "name": "BBQ y picante", "unit": "compra", "price": 150, "key": "", "factor": 0}, {"category": "Insumos", "name": "Salsa maracuyá", "unit": "producción", "price": 40, "key": "", "factor": 0}, {"category": "Insumos", "name": "Aceite Tondero", "unit": "balde 20 L", "price": 139, "key": "oilBucket20L", "factor": 1}, {"category": "Insumos", "name": "Aceite MASS", "unit": "bidón 3 L", "price": 19, "key": "massOil3L", "factor": 1}, {"category": "Bebidas", "name": "Agua mineral", "unit": "paquete 12", "price": 11.5, "key": "water", "factor": 12}, {"category": "Bebidas", "name": "Gaseosa 600 ml", "unit": "paquete 12", "price": 35.5, "key": "sodaHalfPlastic", "factor": 12}, {"category": "Bebidas", "name": "Gaseosa 1 L", "unit": "paquete 12", "price": 43, "key": "sodaOneL", "factor": 12}, {"category": "Bebidas", "name": "Gaseosa vidrio", "unit": "unidad", "price": null, "key": "sodaGlass", "factor": 1}, {"category": "Bebidas", "name": "Pepsi Jumbo", "unit": "paquete 12", "price": 26.5, "key": "pepsiJumbo", "factor": 12}, {"category": "Bebidas", "name": "Kero Sábila", "unit": "paquete 12", "price": 27.2, "key": "keroSabila", "factor": 12}, {"category": "Bebidas", "name": "Gatorade", "unit": "paquete 12", "price": 12.5, "key": "gatorade", "factor": 12}, {"category": "Bebidas", "name": "Guaraná", "unit": "unidad", "price": null, "key": "guarana500", "factor": 1}, {"category": "Bebidas", "name": "Agua de bidón", "unit": "20 L", "price": 8, "key": "", "factor": 0}, {"category": "Empaques", "name": "Táper", "unit": "ciento", "price": 38, "key": "tapers", "factor": 100}, {"category": "Empaques", "name": "Bolsa 16×19", "unit": "paquete 100", "price": 4.2, "key": "bag16x19Packs", "factor": 1}, {"category": "Empaques", "name": "Mayonesa sachets", "unit": "caja 250", "price": 51, "key": "mayoSachets", "factor": 250}, {"category": "Empaques", "name": "Ketchup sachets", "unit": "caja 250", "price": 27, "key": "ketchupSachets", "factor": 250}, {"category": "Empaques", "name": "Servilletas", "unit": "paquete", "price": 15, "key": "napkinPacks", "factor": 1}, {"category": "Empaques", "name": "Papel toalla", "unit": "rollo", "price": 12, "key": "paperTowelPacks", "factor": 1}, {"category": "Empaques", "name": "Papel manteca", "unit": "millar", "price": 95, "key": "paperManteca", "factor": 1000}, {"category": "Empaques", "name": "Bolsa 0.20", "unit": "paquete", "price": 12, "key": "", "factor": 0}, {"category": "Empaques", "name": "Bolsa ajicera", "unit": "cono", "price": 11, "key": "", "factor": 0}, {"category": "Empaques", "name": "Bolsa ensalada", "unit": "cono", "price": 12.5, "key": "", "factor": 0}, {"category": "Empaques", "name": "Bolsa basura", "unit": "ciento", "price": 11, "key": "", "factor": 0}, {"category": "Limpieza", "name": "Detergente Patito", "unit": "kg", "price": 5, "key": "detergentKg", "factor": 1}, {"category": "Limpieza", "name": "Lejía", "unit": "unidad", "price": 2.3, "key": "bleachUnits", "factor": 1}, {"category": "Limpieza", "name": "Poett", "unit": "unidad", "price": 3.3, "key": "poettUnits", "factor": 1}, {"category": "Limpieza", "name": "Lavavajillas", "unit": "unidad", "price": 5.5, "key": "", "factor": 0}, {"category": "Otros insumos", "name": "Chifle", "unit": "compra", "price": 40, "key": "", "factor": 0}];
+const MARK="PDM2:"; let saving=false, pendingId=null, pendingSignature=null, productRevision=0;
 
 function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
 function money(v){return "S/ "+num(v).toFixed(2)}
@@ -139,54 +143,27 @@ function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function esc(s){return String(s??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]))}
 function makeId(){return "PUR_"+Date.now()+"_"+Math.floor(Math.random()*100000)}
 
-function resetForm(){
-  $("supplier").value=""; $("receipt").value=""; $("total").value=""; $("note").value="";
-  $("payment").value="Efectivo"; $("category").value="Verduras";
-  $("saveStatus").textContent="Formulario limpio.";
+function chosen(){return CATALOG.find(x=>x.name===$("product").value)}
+function fillProducts(){
+  $("product").replaceChildren(new Option("Gasto rápido (sin stock)",""),...CATALOG.filter(x=>x.category===$("category").value).map(x=>new Option(x.name,x.name)));
+  changeProduct();
 }
-
+function updateTotal(){const x=chosen();if(!x)return; const q=num($("qty").value), price=num($("unitPrice").value), f=num($("freight").value);$("total").value=(q*price+f).toFixed(2);$("stockHint").textContent=x.key?`Ingreso al stock: ${(q*x.factor).toFixed(2)} (unidad de inventario)` : "Solo gasto: stock no configurado";}
+async function changeProduct(){
+ const rev=++productRevision,x=chosen();$("detailFields").hidden=!x;$("total").readOnly=!!x;$("unitLabel").textContent=x?.unit||"Monto libre";$("qty").value=1;$("freight").value=x?.key==="wingsKg"?55:0;$("unitPrice").value=x?.price==null?"":Number(x.price.toFixed(4));$("total").value="";updateTotal();
+ if(!x)return;try{const {data,error}=await sb.from(TABLE).select("note").eq("product",x.name).eq("source","quick_expense").order("created_at",{ascending:false}).limit(20);if(error||rev!==productRevision)return;for(const r of data||[]){if(!String(r.note||"").startsWith(MARK))continue;const m=JSON.parse(r.note.slice(MARK.length));if(Number.isFinite(m.price)&&m.price>0&&$("unitPrice").value===String(x.price==null?"":Number(x.price.toFixed(4)))){$("unitPrice").value=m.price;updateTotal();}break;}}catch(e){console.warn(e)}
+}
+function resetForm(){pendingId=null;pendingSignature=null;$("supplier").value="";$("receipt").value="";$("note").value="";$("total").value="";$("payment").value="Efectivo";fillProducts();}
 async function saveExpense(){
-  const dateKey=$("dateKey").value||keyOf();
-  const total=num($("total").value);
-  if(total<=0){$("saveStatus").textContent="⚠️ Ingresa un monto mayor a S/ 0."; $("total").focus(); return;}
-  const category=$("category").value;
-  const supplier=$("supplier").value.trim();
-  const receipt=$("receipt").value.trim();
-  const note=$("note").value.trim();
-  const payment=$("payment").value;
-  const id=makeId();
-
-  const row={
-    id,
-    date_key:dateKey,
-    product:supplier ? `${category} - ${supplier}` : category,
-    qty:1,
-    unit:"compra",
-    cost:total,
-    note:note||null,
-    category,
-    supplier:supplier||null,
-    receipt_number:receipt||null,
-    payment_method:payment,
-    purchase_group_id:id,
-    receipt_image_url:null,
-    source:"quick_expense",
-    created_at:new Date().toISOString()
-  };
-
-  if(!confirm(`¿Guardar gasto de ${money(total)}?`)) return;
-  $("btnSave").disabled=true; $("saveStatus").textContent="Guardando...";
-  try{
-    const {error}=await sb.from(TABLE).insert(row);
-    if(error) throw error;
-    $("saveStatus").textContent=`✅ Gasto guardado: ${money(total)}`;
-    resetForm();
-    await refresh();
-  }catch(e){
-    console.error(e); $("saveStatus").textContent="❌ No se pudo guardar: "+(e.message||String(e));
-  }finally{$("btnSave").disabled=false}
+ if(saving)return;const dateKey=$("dateKey").value||keyOf(),x=chosen(),q=x?num($("qty").value):1,price=x?num($("unitPrice").value):num($("total").value),freight=x?num($("freight").value):0,total=Math.round((q*price+freight)*100)/100;
+ if(q<=0||price<=0||freight<0||total<=0){$("saveStatus").textContent="Ingresa cantidad y precio válidos.";return;}
+ const category=$("category").value,supplier=$("supplier").value.trim(),receipt=$("receipt").value.trim(),note=$("note").value.trim();
+ const id=pendingId||(pendingId=makeId());const row={id,date_key:dateKey,product:x?x.name:(supplier?`${category} - ${supplier}`:category),qty:q,unit:x?x.unit:"compra",cost:total,note:x?MARK+JSON.stringify({key:x.key,factor:x.factor,price,freight,note}):note||null,category,supplier:supplier||null,receipt_number:receipt||null,payment_method:$("payment").value,purchase_group_id:id,receipt_image_url:null,source:"quick_expense",created_at:new Date().toISOString()};
+ const signature=JSON.stringify({...row,created_at:null});if(pendingSignature&&pendingSignature!==signature){$("saveStatus").textContent="Hay una compra pendiente de confirmar. Restaura los datos anteriores y reintenta antes de registrar otra.";return;}pendingSignature=signature;
+ saving=true;$("btnSave").disabled=true;$("saveStatus").textContent="Guardando...";
+ try{const existing=await sb.from(TABLE).select("id").eq("id",id).maybeSingle();if(existing.error)throw existing.error;if(!existing.data){const {error}=await sb.from(TABLE).insert(row);if(error)throw error;}resetForm();await refresh();$("saveStatus").textContent=`✅ Compra guardada: ${money(total)}`;}
+ catch(e){$("saveStatus").textContent="No se confirmó el guardado. Reintenta sin cambiar los datos: "+(e.message||String(e));}finally{saving=false;$("btnSave").disabled=false;}
 }
-
 async function loadExpenses(start,end){
   const {data,error}=await sb.from(TABLE).select("*").gte("date_key",start).lte("date_key",end).neq("source","weekly_expense").order("created_at",{ascending:false});
   if(error){
@@ -210,7 +187,7 @@ function renderDay(rows,dateKey){
   $("history").innerHTML=currentRows.length?currentRows.map(r=>{
     const t=r.created_at?new Date(r.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"--";
     return `<tr>
-      <td>${esc(t)}</td><td>${esc(r.category||"Insumos")}</td><td>${esc(r.supplier||"—")}</td>
+      <td>${esc(t)}</td><td>${esc(r.category||"Insumos")} · ${esc(r.product||"")}</td><td>${esc(r.supplier||"—")}</td>
       <td>${esc(r.receipt_number||"—")}</td><td>${esc(r.payment_method||"—")}</td>
       <td class="num">${money(r.cost)}</td>
       <td><button class="btn-red" style="padding:6px 8px" onclick="deleteExpense('${esc(r.id)}')">Borrar</button></td>
@@ -267,14 +244,14 @@ async function preprocess(file){
 }
 async function readPhoto(){
   if(!selectedFile){$("ocrStatus").textContent="⚠️ Primero elige o toma una foto.";return}
-  if(!window.Tesseract){$("ocrStatus").textContent="❌ No cargó el lector OCR.";return}
+  if(!window.Tesseract){$("ocrStatus").textContent="Cargando lector...";try{await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});}catch(e){$("ocrStatus").textContent="No cargó el lector. Ingresa los datos manualmente.";return;}}
   $("btnRead").disabled=true;$("ocrStatus").textContent="🤖 Leyendo...";
   try{
     const c=await preprocess(selectedFile);
     const r=await Tesseract.recognize(c,"spa",{logger:m=>{if(typeof m.progress==="number")$("ocrStatus").textContent=`🤖 Leyendo... ${Math.round(m.progress*100)}%`}});
     const text=normalizeText(r?.data?.text||"");
     const d=parseDate(text), nbo=parseReceipt(text), total=parseTotal(text);
-    if(d)$("dateKey").value=d;if(nbo)$("receipt").value=nbo;if(total>0)$("total").value=total.toFixed(2);
+    if(d)$("dateKey").value=d;if(nbo)$("receipt").value=nbo;if(total>0&&!chosen())$("total").value=total.toFixed(2);
     $("ocrStatus").textContent=`✅ Lectura terminada.\nFecha: ${d||"no detectada"}\nBoleta: ${nbo||"no detectada"}\nTotal: ${total>0?money(total):"no detectado"}\nRevisa y corrige si hace falta.`;
     await refresh();
   }catch(e){console.error(e);$("ocrStatus").textContent="❌ No pude leer la foto: "+(e.message||String(e));}
@@ -288,9 +265,10 @@ $("photo").addEventListener("change",e=>{
 });
 $("btnRead").addEventListener("click",readPhoto);
 $("btnSave").addEventListener("click",saveExpense);
-$("btnClear").addEventListener("click",resetForm);
+$("btnClear").addEventListener("click",()=>{if(pendingId){$("saveStatus").textContent="Confirma primero la compra pendiente reintentando con los mismos datos.";return;}resetForm();});
 $("dateKey").addEventListener("change",refresh);
 $("dateKey").value=keyOf();
+$("category").addEventListener("change",fillProducts);$("product").addEventListener("change",changeProduct);["qty","unitPrice","freight"].forEach(id=>$(id).addEventListener("input",updateTotal));fillProducts();
 refresh();
 </script>
 </body>
