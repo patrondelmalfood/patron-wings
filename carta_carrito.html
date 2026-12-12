@@ -3218,8 +3218,8 @@ body.public-menu,body.public-menu.cart-view{padding-bottom:88px !important;}
   </a>
 
   <a href="#" class="app-category-card" data-cat="cartel">
-    <img src="cat-cartel.png" alt="Mostritos y Broaster">
-    <span><strong>Mostritos y Broaster 🍗</strong><small>Chaufa, papas, presas y combos</small></span>
+    <img src="cat-cartel.png" alt="Platos Broster – El Cartel">
+    <span><strong>Platos Broster – El Cartel 🍗</strong><small>Chaufa, papas, presas y combos</small></span>
     <b>›</b>
   </a>
 
@@ -3230,14 +3230,14 @@ body.public-menu,body.public-menu.cart-view{padding-bottom:88px !important;}
   </a>
 
   <a href="#" class="app-category-card" data-cat="extras">
-    <img src="cat-extras.png" alt="Papas, cremas y extras">
-    <span><strong>Papas, cremas y extras ➕</strong><small>Porciones, piqueos, cremas y adicionales</small></span>
+    <img src="cat-extras.png" alt="Snacks y adicionales">
+    <span><strong>Snacks y adicionales ➕</strong><small>Porciones, piqueos, cremas y adicionales</small></span>
     <b>›</b>
   </a>
 
   <a href="#" class="app-category-card" data-cat="bebidas">
     <img src="cat-bebidas.png" alt="Bebidas, Tragos y Frappés">
-    <span><strong>Bebidas, Tragos y Frappés 🥤</strong><small>Gaseosas, frozen, tragos y frappés</small></span>
+    <span><strong>Bebidas, Tragos y Frappés 🥤</strong><small>Gaseosas y refrescos · Tragos y frappés solo fines de semana</small></span>
     <b>›</b>
   </a>
 
@@ -3356,7 +3356,7 @@ const LOCATION_TEXT_FOR_OWNER = "📍 Ubicación: (cliente enviará su ubicació
 const OPEN_HOUR = 17, OPEN_MIN = 30, CLOSE_HOUR = 24, CLOSE_MIN = 0;
 const STICKY_OFFSET = 105;
 const SAUCES = ["BBQ", "Acevichada", "Buffalo", "Maracuyá"].map(x => `Salsa ${x}`);
-const DRINK_IDS = [29,30,31,32,35,37,38,42,44,45,80,81,82,83,84,85,86,87,88,89,90,93,94,95];
+const DRINK_IDS = [29,30,31,32,35,37,38,42,44,45,80,81,82,83,84,85,86,87,88,89,90,93,94,95,100];
 const SAUCE_EXTRA_IDS = [39,40,41];
 const EXTRA_WING_ID = 64;
 const ALITAS_IMG_DEFAULT = "alitas-bbq.JPG";
@@ -3423,7 +3423,7 @@ function getSauceMaxForItemName(name){
   if (name.includes("Presa broaster extra")) return 1;
   return 0;
 }
-function isItemCountsForTaper(id){ return !DRINK_IDS.includes(Number(id)) && !SAUCE_EXTRA_IDS.includes(Number(id)); }
+function isItemCountsForTaper(id){ return !DRINK_IDS.includes(Number(id)) && !SAUCE_EXTRA_IDS.includes(Number(id)) && Number(id) !== 101; }
 function getTaperPerUnit(id){
   id = Number(id);
   if (id === EXTRA_WING_ID) return 0;
@@ -3534,12 +3534,11 @@ const SECTIONS = [
         sauceMode: "none",
         footerText: "Promos sujetas a disponibilidad del día. Si una promo incluye alitas o broaster, elige la salsa antes de agregar.",
         items: [
-          { id: 92, name: "Miércoles de Alitas 2x25", price: 25, desc: "2 platos de 4 alitas cada uno. Elige la salsa de cada plato.", cardImg: "miercoles_alitas_2x25.png", sauceMode: "twoPlates" },
-          { id: 68, name: "Miércoles de Burger", price: 22.00, desc: "2 burgers + papas + cremas", cardImg: "promo-miercoles-burger.png" },
-          { id: 69, name: "Jueves de Patas", price: 28.00, desc: "1 Burger Clásica + canastilla de papa + 5 alitas + ensalada + cremas", cardImg: "promo-jueves-patas.png", sauceMode: "multi" },
-          { id: 70, name: "Combo Pareja Burger", price: 30.00, desc: "2 burgers + gaseosa 1L", cardImg: "promo-pareja-burger.png" },
-          { id: 71, name: "Combo Familiar", price: 119.00, desc: "30 alitas + papa familiar + 2 burgers clásicas + gaseosa 1L + jarra de maracuyá 1L", cardImg: "promo-combo-familiar.png", sauceMode: "multi" },
-          { id: 72, name: "Combo Broaster Martes y Jueves", price: 29.90, desc: "6 piezas de broaster + canastilla de papa + ensalada + cremas", cardImg: "promo-broaster-martes-jueves.png", sauceMode: "single" }
+          { id: 92, name: "Miércoles de Alitas 2x25", price: 25, desc: "2 platos de 4 alitas cada uno + papas + ensalada + cremas. Elige la salsa de cada plato.", cardImg: "miercoles_alitas_2x25.png", sauceMode: "twoPlates" },
+          { id: 69, name: "Jueves de Patas", price: 30.00, desc: "1 Burger Clásica + canastilla de papa + 5 alitas + ensalada + cremas + salsa a escoger", cardImg: "promo-jueves-patas.png", sauceMode: "multi" },
+          { id: 70, name: "Viernes de Pareja Burger", price: 32.00, desc: "2 burgers + gaseosa 1L", cardImg: "promo-pareja-burger.png" },
+          { id: 71, name: "Combo Familiar", price: 129.00, desc: "30 alitas + papa familiar + 2 burgers clásicas + gaseosa 1L + jarra de maracuyá 1L", cardImg: "promo-combo-familiar.png", sauceMode: "multi" },
+          { id: 72, name: "Combo Broaster Martes y Jueves", price: 32.90, desc: "6 piezas de broaster + canastilla de papa + ensalada + cremas + salsa a escoger", cardImg: "promo-broaster-martes-jueves.png", sauceMode: "single" }
         ]
       },
       {
@@ -3548,10 +3547,10 @@ const SECTIONS = [
         image: "FESTIVAL DE ALITAS.jpg",
         sauceMode: "multi",
         items: [
-          { id: 20, name: "4 Alitas (1 salsa)",                price: 16, desc: "+ papas + ensalada + 3 cremas caseras" },
+          { id: 20, name: "4 Alitas (1 salsa)",                price: 17.00, desc: "+ papas + ensalada + 3 cremas caseras + salsa a escoger" },
           { id: 1,  name: "5 Alitas (1 salsa)",                price: 18, desc: "+ papas + ensalada + 3 cremas caseras" },
           { id: 2,  name: "6 Alitas (2 salsas mixtas)",        price: 21, desc: "+ papas + ensalada + 3 cremas caseras" },
-          { id: 21, name: "8 Alitas (2 salsas mixtas)",        price: 29, desc: "+ papas + ensalada + 3 cremas caseras" },
+          { id: 21, name: "8 Alitas (2 salsas mixtas)",        price: 31.00, desc: "Papas y acompañamientos de mayor tamaño + ensalada + 3 cremas caseras + salsa a escoger" },
           { id: 3,  name: "10 Alitas (2 salsas mixtas)",       price: 33, desc: "+ papas + ensalada + 3 cremas caseras", fixedAlitasImg: "10 piezas de alitas.png" },
           { id: 4,  name: "15 Alitas (3 salsas mixtas)",       price: 46, desc: "+ papas grandes + ensalada grande + 3 cremas grandes", fixedAlitasImg: "15-alitas.jpg" },
           { id: 5,  name: "30 Alitas (3 salsas mixtas)",       price: 96, desc: "+ 2 porciones grandes de papas + 2 ensaladas grandes + 3 cremas dobles", fixedAlitasImg: "30 Alitas.png" },
@@ -3570,9 +3569,8 @@ const SECTIONS = [
         sauces: ["Salsa Acevichada", "Salsa BBQ", "Salsa Picante", "Salsa Maracuyá"],
         footerText: "Salsas a escoger: Acevichada, BBQ, Picante o Maracuyá. Cada plato suma 1 taper únicamente para delivery o recojo en local.",
         items: [
-          { id: 76, name: "4 Patitas Broster", price: 12.00, desc: "4 patitas + porción de papas + ensalada fresca + salsa a escoger", cardImg: "patitas-broaster-4.png" },
-          { id: 77, name: "6 Patitas Broster", price: 15.00, desc: "6 patitas + porción de papas + ensalada fresca + salsa a escoger", cardImg: "patitas-broaster-6.png" },
-          { id: 78, name: "Dúo del Patrón", price: 17.00, desc: "3 patitas + 3 alitas + porción de papas + ensalada fresca + salsa a escoger", cardImg: "duo-del-patron.png" }
+          { id: 76, name: "4 Patitas Broster", price: 13.00, desc: "4 patitas + porción de papas + ensalada fresca + salsa a escoger", cardImg: "patitas-broaster-4.png" },
+          { id: 77, name: "6 Patitas Broster", price: 16.00, desc: "6 patitas + porción de papas + ensalada fresca + salsa a escoger", cardImg: "patitas-broaster-6.png" },
         ]
       },
       {
@@ -3591,8 +3589,8 @@ const SECTIONS = [
         image: null,
         sauceMode: "none",
         items: [
-          { id: 10, name: "Tequeños (6 und, jamón y queso)",   price: 12, desc: "", cardImg: "Tequeños.png" },
-          { id: 11, name: "Porción de Nuggets",                price: 13, desc: "", cardImg: "Porción de Nuggets.png" }
+          { id: 10, name: "Tequeños (6 und, jamón y queso)",   price: 13.00, desc: "Incluye porción de papas fritas + salsa a escoger", cardImg: "Tequeños.png" , sauceMode: "single" },
+          { id: 11, name: "Porción de Nuggets",                price: 14.00, desc: "Incluye porción de papas fritas + salsa a escoger", cardImg: "Porción de Nuggets.png" , sauceMode: "single" }
         ]
       },
       {
@@ -3601,29 +3599,29 @@ const SECTIONS = [
         image: "BURGER 2.jpg",
         sauceMode: "none",
         items: [
-          { id: 12, name: "Burger Clásica Ochoa",              price: 12.00, desc: "Carne 200 g + queso + papas + ensalada + cremas", cardImg: "Burger Clásica Ochoa.png" },
-          { id: 13, name: "Burger Royal Gaviria",              price: 14.00, desc: "Carne 200 g + queso + huevo + papas + ensalada + cremas", cardImg: "Burger Royal Gaviria.png" },
-          { id: 14, name: "Burger Premium Ulloa",              price: 16.00, desc: "Carne 200 g + queso + chorizo + tocino + papas + ensalada + cremas", cardImg: "Burger Premium Ulloa.png" },
-          { id: 15, name: "Burger Pablo Escobar",              price: 24.00, desc: "2 carnes + queso + jamón + huevo + tocino + papas + ensalada + cremas", cardImg: "Burger Pablo Escobar.png" },
-          { id: 16, name: "Burger Crispy Motoa",               price: 14.00, desc: "Pollo crispy + queso + jamón + papas + ensalada + cremas", cardImg: "Burger Crispy Motoa.png" },
-          { id: 17, name: "Wrap Crispy de Pollo",              price: 13.90, desc: "Pollo crispy + verduras frescas + salsa de queso + papas + 3 cremas", cardImg: "wrap-crispy-pollo.png" },
-          { id: 18, name: "Wrap BBQ Chicken",                  price: 14.90, desc: "Pollo crispy + salsa BBQ + verduras frescas + queso + papas + 3 cremas", cardImg: "wrap-bbq-chicken.png" },
-          { id: 19, name: "Wrap Carne Búfalo",                 price: 15.90, desc: "Carne sazonada + salsa búfalo picante + verduras frescas + queso + papas + 3 cremas", cardImg: "wrap-carne-bufalo.png" }
+          { id: 12, name: "Burger Clásica Ochoa",              price: 13.00, desc: "Carne 200 g + queso + papas + ensalada + cremas", cardImg: "Burger Clásica Ochoa.png" },
+          { id: 13, name: "Burger Royal Gaviria",              price: 15.00, desc: "Carne 200 g + queso + huevo + papas + ensalada + cremas", cardImg: "Burger Royal Gaviria.png" },
+          { id: 14, name: "Burger Premium Ulloa",              price: 17.00, desc: "Carne 200 g + queso + chorizo + tocino + papas + ensalada + cremas", cardImg: "Burger Premium Ulloa.png" },
+          { id: 15, name: "Burger Pablo Escobar",              price: 25.00, desc: "Doble carne (400 g) + queso + jamón + huevo + tocino + papas + ensalada + cremas", cardImg: "Burger Pablo Escobar.png" },
+          { id: 16, name: "Burger Crispy Motoa",               price: 15.00, desc: "Pollo crispy + queso + jamón + papas + ensalada + cremas", cardImg: "Burger Crispy Motoa.png" },
+          { id: 17, name: "Wrap Crispy de Pollo",              price: 14.90, desc: "Pollo crispy + verduras frescas + salsa de queso + papas + 3 cremas + salsa a escoger", cardImg: "wrap-crispy-pollo.png" , sauceMode: "single" },
+          { id: 18, name: "Wrap BBQ Chicken",                  price: 15.90, desc: "Pollo crispy + salsa BBQ + verduras frescas + queso + papas + 3 cremas + salsa a escoger", cardImg: "wrap-bbq-chicken.png" , sauceMode: "single" },
+          { id: 19, name: "Wrap Carne Búfalo",                 price: 16.90, desc: "Carne sazonada + salsa búfalo picante + verduras frescas + queso + papas + 3 cremas + salsa a escoger", cardImg: "wrap-carne-bufalo.png" , sauceMode: "single" }
         ]
       },
       {
         anchorId: "cartel",
-        name: "🍗 Mostritos y Broaster",
+        name: "🍗 Platos Broster – El Cartel",
         image: "MOSTRITO BROSTER.jpg",
         sauceMode: "single",
         footerText: "Salsas: BBQ, Acevichada, Buffalo, Maracuyá, o SIN SALSA.",
         items: [
-          { id: 60, name: "🔫 El Sicario",      price: 17.90, desc: "2 piezas broaster + papas + ensalada + cremas → 1 salsa", cardImg: "El Sicario.png" },
-          { id: 61, name: "💣 Plata o Plomo",  price: 21.90, desc: "3 piezas broaster + papas + ensalada + cremas → 1 salsa", cardImg: "Plata o Plomo.png" },
-          { id: 62, name: "👑 El Capo",        price: 22.90, desc: "2 piezas broaster + papas + ensalada + chaufa → 1 salsa", cardImg: "El Capo.png" },
-          { id: 63, name: "🕶 El Informante",  price: 16.90, desc: "Pechuga plancha + papas + ensalada + cremas → 1 salsa", cardImg: "El Informante.png" },
-          { id: 66, name: "Chaufa Medellín",  price: 13.00, desc: "Chaufa especial + papas + ensalada + cremas → 1 salsa", cardImg: "Chaufa-Medellin.png" },
-          { id: 67, name: "Chaufi Lomo Saltado Ochoa", price: 15.00, desc: "Chaufa + lomo saltado + papas + ensalada + cremas → 1 salsa", cardImg: "Chaufi-Lomo-Saltado-Ochoa.png" }
+          { id: 60, name: "🔫 El Sicario",      price: 18.90, desc: "2 piezas broaster + papas + ensalada + cremas → 1 salsa", cardImg: "El Sicario.png" },
+          { id: 61, name: "💣 Plata o Plomo",  price: 22.90, desc: "3 piezas broaster + papas + ensalada + cremas → 1 salsa", cardImg: "Plata o Plomo.png" },
+          { id: 62, name: "👑 El Capo",        price: 23.90, desc: "2 piezas broaster + papas + ensalada + chaufa → 1 salsa", cardImg: "El Capo.png" },
+          { id: 63, name: "🕶 El Informante",  price: 17.90, desc: "Pechuga plancha + papas + ensalada + cremas → 1 salsa", cardImg: "El Informante.png" },
+          { id: 66, name: "Chaufa Medellín",  price: 14.00, desc: "Chaufa especial + papas + ensalada + cremas → 1 salsa", cardImg: "Chaufa-Medellin.png" },
+          { id: 67, name: "Chaufi Lomo Saltado Ochoa", price: 16.00, desc: "Chaufa + lomo saltado + papas + ensalada + cremas → 1 salsa", cardImg: "Chaufi-Lomo-Saltado-Ochoa.png" }
         ]
       },
       {
@@ -3643,29 +3641,30 @@ const SECTIONS = [
         sauceMode: "multi",
         footerText: "Torres para compartir. Elige tus salsas antes de agregar al pedido.",
         items: [
-          { id: 73, name: "Torre Medellín", price: 42.90, desc: "7 alitas + porción de tequeños + porción de papa familiar + salsas + cremas + ensalada", cardImg: "torre-medellin.png" },
-          { id: 74, name: "Torre Nápoles",  price: 59.90, desc: "10 piezas de alitas + trocitos de pollo broaster + porción de tequeños + porción de papas + salsas + cremas + ensalada", cardImg: "torre-napoles.png" },
-          { id: 75, name: "Torre Cali",     price: 44.90, desc: "5 piezas broaster + porción de tequeños + porción de papa + salsas + cremas + ensalada", cardImg: "torre-cali.png" }
+          { id: 73, name: "Torre Medellín", price: 44.90, desc: "7 alitas + 7 tequeños + porción de papa familiar + salsas + cremas + ensalada", cardImg: "torre-medellin.png" },
+          { id: 74, name: "Torre Nápoles",  price: 61.90, desc: "10 piezas de alitas + trocitos de pollo broaster + 7 tequeños + porción de papas + salsas + cremas + ensalada", cardImg: "torre-napoles.png" },
+          { id: 75, name: "Torre Cali",     price: 46.90, desc: "5 piezas broaster + 7 tequeños + porción de papa + salsas + cremas + ensalada", cardImg: "torre-cali.png" }
         ]
       },
       {
         anchorId: "extras",
-        name: "🍟 Papas, cremas y extras",
+        name: "🍟 Snacks y adicionales",
         image: "cat-extras.png",
         sauceMode: "none",
         items: [
-          { id: 10, name: "Tequeños (6 und, jamón y queso)",   price: 13, desc: "", cardImg: "Tequeños.png" },
-          { id: 11, name: "Porción de Nuggets",                price: 11, desc: "", cardImg: "Porción de Nuggets.png" },
-          { id: 23, name: "Porción de chaufa",                 price: 6,  desc: "", cardImg: "Porción de chaufa.png" },
-          { id: 24, name: "Porción de papas",                  price: 8,  desc: "Equivale a 2 porciones de 170g", cardImg: "Porción de papas.png" },
-          { id: 91, name: "Porción de Chifle",                 price: 5,  desc: "Chifle crocante + 2 cremas caseras", cardImg: "porcion-chifle.png" },
+          { id: 10, name: "Tequeños (6 und, jamón y queso)",   price: 13.00, desc: "Incluye porción de papas fritas + salsa a escoger", cardImg: "Tequeños.png" , sauceMode: "single" },
+          { id: 11, name: "Porción de Nuggets",                price: 14.00, desc: "Incluye porción de papas fritas + salsa a escoger", cardImg: "Porción de Nuggets.png" , sauceMode: "single" },
+          { id: 23, name: "Porción de chaufa",                 price: 7.00,  desc: "", cardImg: "Porción de chaufa.png" },
+          { id: 24, name: "Porción de papas",                  price: 9.00,  desc: "Equivale a 2 porciones de 170g", cardImg: "Porción de papas.png" },
+          { id: 91, name: "Porción de Chifle",                 price: 6.00,  desc: "Chifle crocante + salsa acevichada", cardImg: "porcion-chifle.png" },
           { id: 25, name: "Porción de ensalada",               price: 4,  desc: "", cardImg: "Porción de ensalada.png" },
           { id: 26, name: "Porción de chorizo",                price: 5,  desc: "", cardImg: "Porción de chorizo.png" },
-          { id: 27, name: "Porción de hotdog",                 price: 4,  desc: "", cardImg: "Porción de hotdog.png" },
+          { id: 27, name: "Porción de hotdog",                 price: 5.00,  desc: "", cardImg: "Porción de hotdog.png" },
           { id: 28, name: "Huevo extra",                       price: 3,  desc: "", cardImg: "Huevo extra.png" },
           { id: 39, name: "Ají adicional",                     price: 1,  desc: "" },
           { id: 40, name: "Mayonesa adicional",                price: 1,  desc: "" },
-          { id: 41, name: "Ketchup adicional",                 price: 1,  desc: "" }
+          { id: 41, name: "Ketchup adicional",                 price: 1,  desc: "" },
+          { id: 101, name: "Táper extra", price: 1, desc: "Envase adicional solicitado por el cliente", cardImg: "extra-taper.png" }
         ]
       },
       {
@@ -3676,6 +3675,7 @@ const SECTIONS = [
         items: [
           { id: 37, name: "Gaseosa 1L Coca Cola / Inca Kola",           price: 9.0, desc: "", cardImg: "bebida-gaseosa-1l.png" },
           { id: 35, name: "Gaseosa 600ml Coca Cola / Inca Kola",        price: 4.5, desc: "", cardImg: "bebida-gaseosa-600ml.png" },
+          { id: 100, name: "Gaseosa Guaraná 500ml", price: 3.00, desc: "", cardImg: "bebida-guarana-500ml.png" },
           { id: 42, name: "Gaseosa vidrio 296ml Coca Cola / Inca Kola", price: 2.5, desc: "", cardImg: "bebida-gaseosa-vidrio-296ml.png" },
           { id: 31, name: "Jarra de chicha 1L",                        price: 10,  desc: "", cardImg: "Jarra de chicha 1L.png" },
           { id: 30, name: "Jarra de maracuyá 1L",                      price: 10,  desc: "", cardImg: "Jarra de maracuyá 1L.png" },
@@ -3687,17 +3687,14 @@ const SECTIONS = [
           { id: 93, name: "Pepsi Jumbo", price: 4.50, desc: "", cardImg: "pepsi_jumbo.png" },
           { id: 94, name: "Kero Sábila", price: 4.00, desc: "", cardImg: "kero_sabila.png" },
           { id: 95, name: "Gatorade", price: 3.50, desc: "", cardImg: "gatorade.png" },
-          { id: 80, name: "Caramel Coffee Frappé",                     price: 11.0, desc: "Frappé de café con caramelo y chantilly", cardImg: "frappe-caramelo.png" },
-          { id: 81, name: "Strawberry Dream Frappé",                   price: 12.0, desc: "Frappé de fresa con chantilly", cardImg: "frappe-fresa.png" },
-          { id: 82, name: "Oreo Cookies & Cream Frappé",               price: 13.0, desc: "Frappé de Oreo con chantilly", cardImg: "frappe-oreo.png" },
-          { id: 83, name: "Mojito",                                    price: 13.0, desc: "Trago refrescante con limón y hierbabuena", cardImg: "mojito.png" },
-          { id: 84, name: "Caipiroska de Fresa",                       price: 14.0, desc: "Trago frozen de fresa", cardImg: "caipiroska-fresa.png" },
-          { id: 85, name: "Lemon Whisky",                              price: 12.0, desc: "Trago refrescante de whisky con limón", cardImg: "lemon-whisky.png" },
-          { id: 86, name: "Laguna Azul",                               price: 13.0, desc: "Trago azul refrescante", cardImg: "laguna-azul.png" },
-          { id: 87, name: "Tinto de Verano",                           price: 12.0, desc: "Trago refrescante estilo verano", cardImg: "tinto-verano.png" },
-          { id: 88, name: "Promo 2 Frappés Caramelo",                  price: 22.0, desc: "2 frappés de caramelo con chantilly", cardImg: "promo-2-frappes.png" },
-          { id: 89, name: "Promo 2 Mojitos",                           price: 25.0, desc: "2 mojitos para compartir", cardImg: "promo-2-mojitos.png" },
-          { id: 90, name: "Promo 2 Lemon Whisky o Tinto de Verano",     price: 24.0, desc: "2 tragos: Lemon Whisky o Tinto de Verano", cardImg: "promo-2-lemon-tinto.png" }
+          { id: 80, name: "Caramel Coffee Frappé",                     price: 12.00, desc: "Frappé de café con caramelo y chantilly (Solo fines de semana)", cardImg: "frappe-caramelo.png" },
+          { id: 81, name: "Strawberry Dream Frappé",                   price: 13.00, desc: "Frappé de fresa con chantilly (Solo fines de semana)", cardImg: "frappe-fresa.png" },
+          { id: 82, name: "Oreo Cookies & Cream Frappé",               price: 14.00, desc: "Frappé de Oreo con chantilly (Solo fines de semana)", cardImg: "frappe-oreo.png" },
+          { id: 83, name: "Mojito",                                    price: 13.0, desc: "Trago refrescante con limón y hierbabuena (Solo fines de semana)", cardImg: "mojito.png" },
+          { id: 84, name: "Caipiroska de Fresa",                       price: 14.0, desc: "Trago frozen de fresa (Solo fines de semana)", cardImg: "caipiroska-fresa.png" },
+          { id: 85, name: "Lemon Whisky",                              price: 12.0, desc: "Trago refrescante de whisky con limón (Solo fines de semana)", cardImg: "lemon-whisky.png" },
+          { id: 86, name: "Laguna Azul",                               price: 13.0, desc: "Trago azul refrescante (Solo fines de semana)", cardImg: "laguna-azul.png" },
+          { id: 87, name: "Tinto de Verano",                           price: 12.0, desc: "Trago refrescante estilo verano (Solo fines de semana)", cardImg: "tinto-verano.png" },
         ]
       }
 ];
@@ -3743,9 +3740,9 @@ const CATEGORY_GROUPS = {
   combos: { title: "🔥 Combos y Promociones", keys: ["combos"] },
   alitas: { title: "🍗 Alitas - Patitas Broster", keys: ["alitas", "patitas-broster", "agregado_alitas"] },
   hamburguesas: { title: "🍔 Burger - Wrap", keys: ["hamburguesas"] },
-  cartel: { title: "🍗 Mostritos y Broaster", keys: ["cartel", "agregado_broaster"] },
+  cartel: { title: "🍗 Platos Broster – El Cartel", keys: ["cartel", "agregado_broaster"] },
   torres: { title: "🗼 Torres del Cartel", keys: ["torres"] },
-  extras: { title: "🍟 Papas, cremas y extras", keys: ["snack", "extras"] },
+  extras: { title: "🍟 Snacks y adicionales", keys: ["snack", "extras"] },
   bebidas: { title: "🥤 Bebidas, Tragos y Frappés", keys: ["bebidas"] }
 };
 
