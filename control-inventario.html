@@ -646,7 +646,7 @@
     <textarea id="entryNote" placeholder="Ej: Ingresaron 100 bolsas de papa, 30 kg de alitas y 24 gaseosas."></textarea>
 
     <div class="actions" style="margin-top:12px">
-      <button class="green" id="btnSaveDailyInline">💾 Guardar ingresos</button>
+      <p style="color:#facc15">Compras detalladas de Gastos y compras ingresan automáticamente. No las vuelvas a registrar aquí. Usa estas entradas manuales solo para stock no registrado.</p><button class="green" id="btnSaveDailyInline">💾 Guardar ingresos</button>
     </div>
     <div class="status" id="saveStatus">Ingresa las cantidades recibidas y presiona guardar.</div>
   </div>
@@ -2344,6 +2344,16 @@ async function loadDailyEntriesUpTo(dateKey, baselineDate="0000-00-00"){
   return entries;
 }
 
+// Compras detalladas: una sola fila financiera, leída como entrada de stock.
+async function loadDetailedPurchases(dateKey, baselineDate, baselineAt){
+ const entries=[];const seen=new Set();const allowed=new Set(ENTRY_FIELDS.map(x=>x[0]));
+ for(let offset=0;;offset+=500){
+  const {data,error}=await supabaseClient.from("daily_purchases").select("id,date_key,created_at,qty,note").eq("source","quick_expense").gte("date_key",baselineDate==="0000-00-00"?"0001-01-01":baselineDate).lte("date_key",dateKey).order("id",{ascending:true}).range(offset,offset+499);
+  if(error)throw error;
+  for(const row of data||[]){if(seen.has(row.id))continue;seen.add(row.id);if(!String(row.note||"").startsWith("PDM2:"))continue;if(baselineAt&&row.date_key===baselineDate&&isoMs(row.created_at)<isoMs(baselineAt))continue;let m;try{m=JSON.parse(row.note.slice(5));}catch{continue;}const amount=Number(row.qty)*Number(m.factor);if(!allowed.has(m.key)||!Number.isFinite(amount)||amount<=0)continue;entries.push({dateKey:row.date_key,entries:{[m.key]:amount}});}
+  if(!data||data.length<500)break;
+ }return entries;
+}
 async function loadOrdersUpTo(dateKey, baselineDate="0000-00-00", baselineAt=null){
   if (!supabaseClient) return [];
 
@@ -2889,6 +2899,7 @@ async function reloadAll(){
 
   try {
     dailyEntries = await loadDailyEntriesUpTo(dateKey, initial.baselineDate || "0000-00-00");
+    dailyEntries.push(...await loadDetailedPurchases(dateKey, initial.baselineDate || "0000-00-00", initial.baselineAt || null));
     ordersUpTo = await loadOrdersUpTo(dateKey, initial.baselineDate || "0000-00-00", initial.baselineAt || null);
     ordersDay = await loadOrdersOfDay(dateKey, initial.baselineAt || null);
     manualUsageDay = await loadManualUsage(dateKey);
