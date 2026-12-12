@@ -3574,26 +3574,6 @@ const SECTIONS = [
         ]
       },
       {
-        anchorId: null,
-        name: "➕ Agregado de alitas",
-        image: null,
-        sauceMode: "single",
-        footerText: "No suma taper por defecto. Si las alitas extra pasan de 5 piezas, suma 1 taper solo para delivery o para llevar. En mesa no suma taper.",
-        items: [
-          { id: 64, name: "Alita extra (1 pieza)", price: 3.00, desc: "Suma piezas extra a cualquier pedido" }
-        ]
-      },
-      {
-        anchorId: null,
-        name: "Snack pa' pikar",
-        image: null,
-        sauceMode: "none",
-        items: [
-          { id: 10, name: "Tequeños (6 und, jamón y queso)",   price: 13.00, desc: "Incluye porción de papas fritas + salsa a escoger", cardImg: "Tequeños.png" , sauceMode: "single" },
-          { id: 11, name: "Porción de Nuggets",                price: 14.00, desc: "Incluye porción de papas fritas + salsa a escoger", cardImg: "Porción de Nuggets.png" , sauceMode: "single" }
-        ]
-      },
-      {
         anchorId: "hamburguesas",
         name: "🍔 Burger - Wrap",
         image: "BURGER 2.jpg",
@@ -3625,16 +3605,6 @@ const SECTIONS = [
         ]
       },
       {
-        anchorId: null,
-        name: "➕ Agregado broaster",
-        image: null,
-        sauceMode: "single",
-        footerText: "Usa este agregado cuando quieras sumar 1 presa broaster extra.",
-        items: [
-          { id: 65, name: "Presa broaster extra (1 und)", price: 6.00, desc: "Agrega una presa extra al pedido" }
-        ]
-      },
-      {
         anchorId: "torres",
         name: "🗼 Torres del Cartel",
         image: "cat-torres.png",
@@ -3661,6 +3631,8 @@ const SECTIONS = [
           { id: 26, name: "Porción de chorizo",                price: 5,  desc: "", cardImg: "Porción de chorizo.png" },
           { id: 27, name: "Porción de hotdog",                 price: 5.00,  desc: "", cardImg: "Porción de hotdog.png" },
           { id: 28, name: "Huevo extra",                       price: 3,  desc: "", cardImg: "Huevo extra.png" },
+          { id: 64, name: "Alita extra (1 pieza)", price: 3.00, desc: "Suma piezas extra a cualquier pedido. Más de 5 piezas: 1 táper para delivery o recojo; en mesa no suma táper.", sauceMode: "single" },
+          { id: 65, name: "Presa broaster extra (1 und)", price: 6.00, desc: "Agrega una presa extra al pedido", sauceMode: "single" },
           { id: 39, name: "Ají adicional",                     price: 1,  desc: "" },
           { id: 40, name: "Mayonesa adicional",                price: 1,  desc: "" },
           { id: 41, name: "Ketchup adicional",                 price: 1,  desc: "" },
@@ -3738,11 +3710,11 @@ let currentCategoryKey = null;
 
 const CATEGORY_GROUPS = {
   combos: { title: "🔥 Combos y Promociones", keys: ["combos"] },
-  alitas: { title: "🍗 Alitas - Patitas Broster", keys: ["alitas", "patitas-broster", "agregado_alitas"] },
+  alitas: { title: "🍗 Alitas - Patitas Broster", keys: ["alitas", "patitas-broster"] },
   hamburguesas: { title: "🍔 Burger - Wrap", keys: ["hamburguesas"] },
-  cartel: { title: "🍗 Platos Broster – El Cartel", keys: ["cartel", "agregado_broaster"] },
+  cartel: { title: "🍗 Platos Broster – El Cartel", keys: ["cartel"] },
   torres: { title: "🗼 Torres del Cartel", keys: ["torres"] },
-  extras: { title: "🍟 Snacks y adicionales", keys: ["snack", "extras"] },
+  extras: { title: "🍟 Snacks y adicionales", keys: ["extras"] },
   bebidas: { title: "🥤 Bebidas, Tragos y Frappés", keys: ["bebidas"] }
 };
 
