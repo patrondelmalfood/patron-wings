@@ -75,6 +75,7 @@ th,td{padding:9px;border-bottom:1px dashed var(--line);font-size:12px;text-align
 
     <div class="grid2" style="margin-top:10px"><div><label>Producto (opcional para gasto rápido)</label><select id="product"></select></div><div><label>Presentación</label><div id="unitLabel" class="note">—</div></div></div>
 <div class="grid" id="detailFields" style="margin-top:10px" hidden><div><label>Cantidad</label><input id="qty" type="number" min="0.001" step="any" value="1"></div><div><label>Precio por presentación (S/)</label><input id="unitPrice" type="number" min="0" step="any"></div><div><label>Flete total (S/)</label><input id="freight" type="number" min="0" step="0.01" value="0"></div><div class="note" id="stockHint"></div></div>
+<label style="margin-top:10px;display:flex;align-items:center;gap:8px"><input id="alreadyCounted" type="checkbox" style="width:auto"> Compra ya incluida en el conteo inicial (no sumar stock)</label>
 <div class="grid2" style="margin-top:10px">
       <div>
         <label>Monto TOTAL pagado S/</label>
@@ -148,17 +149,18 @@ function fillProducts(){
   $("product").replaceChildren(new Option("Gasto rápido (sin stock)",""),...CATALOG.filter(x=>x.category===$("category").value).map(x=>new Option(x.name,x.name)));
   changeProduct();
 }
-function updateTotal(){const x=chosen();if(!x)return; const q=num($("qty").value), price=num($("unitPrice").value), f=num($("freight").value);$("total").value=(q*price+f).toFixed(2);$("stockHint").textContent=x.key?`Ingreso al stock: ${(q*x.factor).toFixed(2)} (unidad de inventario)` : "Solo gasto: stock no configurado";}
+function updateTotal(){const x=chosen();if(!x)return; const q=num($("qty").value), price=num($("unitPrice").value), f=num($("freight").value);$("total").value=(q*price+f).toFixed(2);$("stockHint").textContent=x.key&&!$("alreadyCounted").checked?`Ingreso al stock: ${(q*x.factor).toFixed(2)} (unidad de inventario)` : "Solo gasto: no suma stock";}
 async function changeProduct(){
  const rev=++productRevision,x=chosen();$("detailFields").hidden=!x;$("total").readOnly=!!x;$("unitLabel").textContent=x?.unit||"Monto libre";$("qty").value=1;$("freight").value=x?.key==="wingsKg"?55:0;$("unitPrice").value=x?.price==null?"":Number(x.price.toFixed(4));$("total").value="";updateTotal();
  if(!x)return;try{const {data,error}=await sb.from(TABLE).select("note").eq("product",x.name).eq("source","quick_expense").order("created_at",{ascending:false}).limit(20);if(error||rev!==productRevision)return;for(const r of data||[]){if(!String(r.note||"").startsWith(MARK))continue;const m=JSON.parse(r.note.slice(MARK.length));if(Number.isFinite(m.price)&&m.price>0&&$("unitPrice").value===String(x.price==null?"":Number(x.price.toFixed(4)))){$("unitPrice").value=m.price;updateTotal();}break;}}catch(e){console.warn(e)}
 }
-function resetForm(){pendingId=null;pendingSignature=null;$("supplier").value="";$("receipt").value="";$("note").value="";$("total").value="";$("payment").value="Efectivo";fillProducts();}
+function resetForm(){$("alreadyCounted").checked=false;pendingId=null;pendingSignature=null;$("supplier").value="";$("receipt").value="";$("note").value="";$("total").value="";$("payment").value="Efectivo";fillProducts();}
 async function saveExpense(){
  if(saving)return;const dateKey=$("dateKey").value||keyOf(),x=chosen(),q=x?num($("qty").value):1,price=x?num($("unitPrice").value):num($("total").value),freight=x?num($("freight").value):0,total=Math.round((q*price+freight)*100)/100;
  if(q<=0||price<=0||freight<0||total<=0){$("saveStatus").textContent="Ingresa cantidad y precio válidos.";return;}
+ if($("alreadyCounted").checked && (!x||!x.key)){ $("saveStatus").textContent="Selecciona un producto de inventario para marcar compra ya incluida.";return;}
  const category=$("category").value,supplier=$("supplier").value.trim(),receipt=$("receipt").value.trim(),note=$("note").value.trim();
- const id=pendingId||(pendingId=makeId());const row={id,date_key:dateKey,product:x?x.name:(supplier?`${category} - ${supplier}`:category),qty:q,unit:x?x.unit:"compra",cost:total,note:x?MARK+JSON.stringify({key:x.key,factor:x.factor,price,freight,note}):note||null,category,supplier:supplier||null,receipt_number:receipt||null,payment_method:$("payment").value,purchase_group_id:id,receipt_image_url:null,source:"quick_expense",created_at:new Date().toISOString()};
+ const id=pendingId||(pendingId=makeId());const row={id,date_key:dateKey,product:x?x.name:(supplier?`${category} - ${supplier}`:category),qty:q,unit:x?x.unit:"compra",cost:total,note:x?MARK+JSON.stringify({key:x.key,factor:x.factor,price,freight,note,noStock:$("alreadyCounted").checked}):note||null,category,supplier:supplier||null,receipt_number:receipt||null,payment_method:$("payment").value,purchase_group_id:id,receipt_image_url:null,source:"quick_expense",created_at:new Date().toISOString()};
  const signature=JSON.stringify({...row,created_at:null});if(pendingSignature&&pendingSignature!==signature){$("saveStatus").textContent="Hay una compra pendiente de confirmar. Restaura los datos anteriores y reintenta antes de registrar otra.";return;}pendingSignature=signature;
  saving=true;$("btnSave").disabled=true;$("saveStatus").textContent="Guardando...";
  try{const existing=await sb.from(TABLE).select("id").eq("id",id).maybeSingle();if(existing.error)throw existing.error;if(!existing.data){const {error}=await sb.from(TABLE).insert(row);if(error)throw error;}resetForm();await refresh();$("saveStatus").textContent=`✅ Compra guardada: ${money(total)}`;}
@@ -265,6 +267,7 @@ $("photo").addEventListener("change",e=>{
 });
 $("btnRead").addEventListener("click",readPhoto);
 $("btnSave").addEventListener("click",saveExpense);
+$("alreadyCounted").addEventListener("change",updateTotal);
 $("btnClear").addEventListener("click",()=>{if(pendingId){$("saveStatus").textContent="Confirma primero la compra pendiente reintentando con los mismos datos.";return;}resetForm();});
 $("dateKey").addEventListener("change",refresh);
 $("dateKey").value=keyOf();
