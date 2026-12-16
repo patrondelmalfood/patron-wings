@@ -106,6 +106,9 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
 
 @media(max-width:850px){.topbar{position:relative;flex-direction:column;align-items:stretch}.brand{justify-content:center;text-align:center}.controls,.grid-4,.grid-3,.grid-2,.expense-grid,.result-box,.manual-grid,.month-grid,.month-breakdown{grid-template-columns:1fr}.btn{width:100%}.metric .value{font-size:22px}}
 @media print{body{background:#fff;color:#000}.topbar,#loginBox,#controlsCard,.no-print,.save-row{display:none!important}.wrap{max-width:none;padding:0}.card,.metric,.expense-card,.result-line{box-shadow:none;border:1px solid #ddd;background:#fff;color:#000}.metric .value,th,.expense-card strong,.result-line b{color:#000}td,th{border-bottom:1px dashed #000}}
+
+/* Compact presentation; existing data and business logic unchanged. */
+body{background:#0a0c10;font-family:Arial,sans-serif}.wrap{max-width:1240px;padding:18px}.topbar,.card,.metric{background:#131820;border-color:#30343b;box-shadow:none}.topbar{position:relative}.card{border-radius:14px;padding:16px}.metric{border-radius:12px;min-height:85px}.metric .value{font-size:clamp(21px,3vw,29px)}.grid{gap:10px}.financial{margin-top:14px}.financial h2{font-size:19px;margin:0;color:var(--gold)}.valuation-wrap h3{font-size:15px;margin:14px 0 4px;color:var(--gold)}#valuationReport{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}#valuationReport>p,#valuationReport>details{grid-column:1/-1;margin:2px 0}#valuationReport .result-line{min-width:0;background:#0d1117;padding:10px}#valuationReport .result-line b{font-size:19px;overflow-wrap:anywhere}#valuationReport details[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}#valuationReport details summary{grid-column:1/-1}.result-line{background:#0d1117}.result-line b{font-size:22px}.fold{border:1px solid #30343b;border-radius:12px;background:#131820;margin:9px 0;padding:0 14px}.fold>summary{padding:14px 0;color:#fde68a;font-weight:700;cursor:pointer}.fold>.card{padding:10px 0;border:0;margin:0;background:transparent}.section-title{margin-top:18px}.note{color:#b5becb}#staffPanel{background:#0e131a}.expense-card{background:#0d1117}.expense-card input{font-size:16px}.save-row button{min-height:42px}button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #facc15;outline-offset:2px} @media(max-width:850px){.wrap{padding:10px}.grid-4,.result-box,.expense-grid,.month-grid,.month-breakdown,.manual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#valuationReport{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls>div{grid-column:1/-1}.topbar>div{flex-wrap:wrap}.metric .value{font-size:22px}} @media(max-width:360px){.result-box,.expense-grid{grid-template-columns:1fr}} @media print{.fold{display:none}body,.card,.metric,.result-line,#valuationReport .result-line{background:white!important;color:black!important;box-shadow:none}.note,.label,.hint,.result-line small{color:#333!important}.financial h2,.valuation-wrap h3,.section-title{color:black!important}#valuationReport{grid-template-columns:repeat(3,1fr)}.financial{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -122,7 +125,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
     <div class="topbar">
       <div class="brand">
         <img src="LOGO.jpg" class="logo" alt="Logo">
-        <div><h1>Resumen semanal</h1><div class="sub">Ventas automáticas de la moza + ingreso manual cuando se trabaja en papel.</div></div>
+        <div><h1>Resumen semanal</h1><div class="sub">Ventas, compras y control de gastos en un solo lugar.</div></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
         <span class="status-pill"><span id="liveDot" class="dot"></span><span id="liveStatus">Conectando...</span></span>
@@ -151,8 +154,95 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
     </div>
 
 
-    <div class="section-title">✍️ Venta manual del día</div>
-    <div class="card manual-sale-card">
+<div class="card financial"><h2>Dinero y mercadería</h2><p class="note">El saldo de compras no es ganancia neta. Faltan costos si hay recetas incompletas o gastos sin registrar.</p>      <div class="valuation-wrap"><h3>Mercadería y consumo</h3><div id="valuationReport" class="note">Cargando...</div></div>
+      <div class="result-box">
+        <div class="result-line"><small>Ventas</small><b id="rSales">S/ 0.00</b></div>
+        <div class="result-line"><small>Compras + gastos registrados</small><b id="rExpenses">S/ 0.00</b></div>
+        <div class="result-line profit" id="profitBox"><small>Saldo después de compras y gastos</small><b id="rProfit">S/ 0.00</b></div>
+        <div class="result-line"><small>Saldo / ventas</small><b id="rMargin">0.0%</b></div>
+      </div>
+
+<div class="note">La ganancia neta aún no está determinada. Revisa los costos y gastos pendientes.</div></div>    <div class="section-title">📅 Ventas de lunes a domingo</div>
+    <div class="card">
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Día</th><th>Fecha</th><th>Estado</th><th>Total venta</th><th>Efectivo</th><th>Yape</th><th>Caja inicial</th><th>Pedidos</th><th>Cerrado</th></tr></thead>
+          <tbody id="weekRows"></tbody>
+        </table>
+      </div>
+      <div class="note">Las ventas se leen de orders_cloud cuando existen pedidos. Si una fecha tiene montos cargados manualmente en daily_closings, esos montos tienen prioridad. Así puedes completar semanas en las que la moza trabajó en papel.</div>
+    </div>
+    <div class="section-title">Personal y gastos del local</div>
+    <div class="card">
+      <div class="note" style="margin:0 0 12px">Activa el cálculo automático, marca los días trabajados y guarda. Las compras se cargan solas.</div>
+
+      <div class="card no-print" id="staffPanel" style="margin-bottom:12px">
+        <strong>Personal y gastos recurrentes</strong>
+        <div class="note">Marca los días realmente trabajados. Los días sin marcar no generan sueldo. Guarda al terminar.</div>
+        <button type="button" id="staffActivate" class="btn" style="margin:8px 0">Usar cálculo automático en esta semana</button>
+        <div id="staffAuto" hidden>
+          <div style="overflow:auto"><table><thead><tr><th>Día</th><th>Cocinero</th><th>Ayudante</th><th>Extra</th><th>Mototaxi</th></tr></thead><tbody id="staffDays"></tbody></table></div>
+          <button type="button" id="staffAll" class="btn" style="margin:8px 0">Marcar semana corrida (7 días)</button>
+          <details><summary>Editar tarifas y gastos mensuales</summary><div class="expense-grid" id="staffRates"></div></details>
+          <div class="note" id="staffHint"></div>
+        </div>
+      </div>
+      <div class="expense-grid">
+        <div class="expense-card auto-expense">
+          <strong>🛒 Insumos y mercadería</strong>
+          <input id="expSupplies" type="number" readonly value="0.00">
+          <div class="note">Automático desde gastos registrados.</div>
+        </div>
+        <div class="expense-card">
+          <strong>👥 Personal</strong>
+          <input id="expStaff" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="expense-card">
+          <strong>🏠 Alquiler semanal</strong>
+          <input id="expRent" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="expense-card">
+          <strong>💡 Luz semanal</strong>
+          <input id="expLight" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="expense-card">
+          <strong>🔥 Gas semanal</strong>
+          <input id="expGas" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="expense-card">
+          <strong>📡 Internet</strong>
+          <input id="expInternet" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="expense-card">
+          <strong>👩 Administradora (July)</strong>
+          <input id="expJuly" class="expense-input" type="number" min="0" step="0.01" value="100.00">
+          <div class="note">S/100 por defecto; editable.</div>
+        </div>
+        <div class="expense-card">
+          <strong>🧾 Otros gastos (incluye contador e impuestos en modo automático)</strong>
+          <input id="expOther" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+
+      <div class="save-row no-print">
+        <button id="btnSaveExpenses" class="btn-green" type="button" style="width:auto">💾 Guardar gastos de esta semana</button>
+        <div class="save-status" id="expenseStatus">Todavía no has guardado los gastos manuales de esta semana.</div>
+      </div>
+    </div>
+
+<details class="fold "><summary>Detalle de compras y comprobantes</summary>    <div class="card">
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Fecha</th><th>Categoría</th><th>Proveedor</th><th>Boleta</th><th>Total</th></tr></thead>
+          <tbody id="purchaseRows"></tbody>
+        </table>
+      </div>
+      <div class="note" id="purchaseNote">—</div>
+    </div>
+
+
+</details>
+<details class="fold no-print"><summary>Registrar ventas en papel o descanso</summary>    <div class="card manual-sale-card">
       <div class="note" style="margin:0 0 12px">
         Usa esta parte <b>solo cuando la venta se llevó en papel y no se registró en la carta de la moza</b>.
         Si ese día ya tiene pedidos válidos en el sistema, se bloqueará el guardado manual para evitar duplicar ventas.
@@ -206,8 +296,8 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
     </div>
 
 
-    <div class="section-title">📋 Control de ventas de la semana</div>
-    <div class="card">
+</details>
+<details class="fold "><summary>Historial y acciones de ventas manuales</summary>    <div class="card">
       <div class="note" style="margin:0 0 10px">
         Aquí ves qué días fueron registrados por <b>sistema</b>, cuáles fueron <b>manuales</b>, descansos y días todavía pendientes.
       </div>
@@ -221,86 +311,8 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
       </div>
     </div>
 
-    <div class="section-title">💰 Cierre económico semanal</div>
-    <div class="card">
-      <div class="note" style="margin:0 0 12px">Los <b>insumos y mercadería</b> se suman automáticamente desde “Compras rápidas”. Activa el cálculo de personal y gastos recurrentes para esta semana. Los gastos históricos siguen intactos. Este resultado resta compras, no consumo real de inventario.</div>
-
-      <div class="card no-print" id="staffPanel" style="margin-bottom:12px">
-        <strong>Personal y gastos recurrentes</strong>
-        <div class="note">Marca los días realmente trabajados. Los días sin marcar no generan sueldo. Guarda al terminar.</div>
-        <button type="button" id="staffActivate" class="btn" style="margin:8px 0">Usar cálculo automático en esta semana</button>
-        <div id="staffAuto" hidden>
-          <div style="overflow:auto"><table><thead><tr><th>Día</th><th>Cocinero</th><th>Ayudante</th><th>Extra</th><th>Mototaxi</th></tr></thead><tbody id="staffDays"></tbody></table></div>
-          <button type="button" id="staffAll" class="btn" style="margin:8px 0">Marcar semana corrida (7 días)</button>
-          <details><summary>Editar tarifas y gastos mensuales</summary><div class="expense-grid" id="staffRates"></div></details>
-          <div class="note" id="staffHint"></div>
-        </div>
-      </div>
-      <div class="expense-grid">
-        <div class="expense-card auto-expense">
-          <strong>🛒 Insumos y mercadería</strong>
-          <input id="expSupplies" type="number" readonly value="0.00">
-          <div class="note">Automático desde gastos registrados.</div>
-        </div>
-        <div class="expense-card">
-          <strong>👥 Personal</strong>
-          <input id="expStaff" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
-        </div>
-        <div class="expense-card">
-          <strong>🏠 Alquiler semanal</strong>
-          <input id="expRent" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
-        </div>
-        <div class="expense-card">
-          <strong>💡 Luz semanal</strong>
-          <input id="expLight" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
-        </div>
-        <div class="expense-card">
-          <strong>🔥 Gas semanal</strong>
-          <input id="expGas" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
-        </div>
-        <div class="expense-card">
-          <strong>📡 Internet</strong>
-          <input id="expInternet" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
-        </div>
-        <div class="expense-card">
-          <strong>👩 Mini Socia July</strong>
-          <input id="expJuly" class="expense-input" type="number" min="0" step="0.01" value="100.00">
-          <div class="note">S/100 por defecto; editable.</div>
-        </div>
-        <div class="expense-card">
-          <strong>🧾 Otros gastos (incluye contador e impuestos en modo automático)</strong>
-          <input id="expOther" class="expense-input" type="number" min="0" step="0.01" placeholder="0.00">
-        </div>
-      </div>
-
-      <div class="result-box"><strong>Valoración y consumo de inventario (parcial)</strong><div id="valuationReport" class="note">Cargando...</div></div>
-      <div class="result-box">
-        <div class="result-line"><small>Ventas</small><b id="rSales">S/ 0.00</b></div>
-        <div class="result-line"><small>Gastos totales</small><b id="rExpenses">S/ 0.00</b></div>
-        <div class="result-line profit" id="profitBox"><small>Saldo semanal (ventas menos compras y gastos)</small><b id="rProfit">S/ 0.00</b></div>
-        <div class="result-line"><small>Resultado sobre ventas</small><b id="rMargin">0.0%</b></div>
-      </div>
-
-      <div class="save-row no-print">
-        <button id="btnSaveExpenses" class="btn-green" type="button" style="width:auto">💾 Guardar gastos de esta semana</button>
-        <div class="save-status" id="expenseStatus">Todavía no has guardado los gastos manuales de esta semana.</div>
-      </div>
-    </div>
-
-    <div class="section-title">🛒 Compras que forman “Insumos y mercadería”</div>
-    <div class="card">
-      <div style="overflow:auto">
-        <table>
-          <thead><tr><th>Fecha</th><th>Categoría</th><th>Proveedor</th><th>Boleta</th><th>Total</th></tr></thead>
-          <tbody id="purchaseRows"></tbody>
-        </table>
-      </div>
-      <div class="note" id="purchaseNote">—</div>
-    </div>
-
-
-    <div class="section-title">🔒 Cerrar semana</div>
-    <div class="card week-close-box">
+</details>
+<details class="fold "><summary>Cerrar semana (solo al finalizar)</summary>    <div class="card week-close-box">
       <div class="week-close-head">
         <div>
           <div style="font-size:17px;font-weight:900;color:#e9d5ff">Guardar fotografía económica de la semana</div>
@@ -316,8 +328,8 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
       </div>
     </div>
 
-    <div class="section-title">📈 Comparación de semanas</div>
-    <div class="card">
+</details>
+<details class="fold "><summary>Comparar semanas</summary>    <div class="card">
       <div class="compare-wrap">
         <table>
           <thead><tr><th>Semana</th><th>Estado</th><th>Ventas</th><th>Gastos</th><th>Resultado</th><th>Margen</th></tr></thead>
@@ -327,8 +339,8 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
       <div class="note">Las semanas cerradas quedan guardadas como histórico. La semana que estás viendo puede aparecer “EN CURSO” si todavía no la cerraste.</div>
     </div>
 
-    <div class="section-title">🗓️ Resumen mensual</div>
-    <div class="card">
+</details>
+<details class="fold "><summary>Resumen mensual · datos registrados, no utilidad neta</summary>    <div class="card">
       <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:12px">
         <div>
           <label>Mes a revisar</label>
@@ -340,8 +352,8 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
       <div class="month-grid">
         <div class="metric"><div class="label">Ventas del mes</div><div class="value" id="monthSales">S/ 0.00</div></div>
         <div class="metric"><div class="label">Gastos del mes</div><div class="value" id="monthExpenses">S/ 0.00</div></div>
-        <div class="metric goodbox" id="monthProfitBox"><div class="label">Resultado del mes</div><div class="value" id="monthProfit">S/ 0.00</div></div>
-        <div class="metric"><div class="label">Margen del mes</div><div class="value" id="monthMargin">0.0%</div></div>
+        <div class="metric goodbox" id="monthProfitBox"><div class="label">Saldo registrado del mes</div><div class="value" id="monthProfit">S/ 0.00</div></div>
+        <div class="metric"><div class="label">Saldo / ventas del mes</div><div class="value" id="monthMargin">0.0%</div></div>
       </div>
 
       <div class="month-breakdown">
@@ -357,16 +369,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
       <div class="note" id="monthNote">Los gastos semanales se contabilizan en el mes donde cae el lunes de esa semana.</div>
     </div>
 
-    <div class="section-title">📅 Ventas de lunes a domingo</div>
-    <div class="card">
-      <div style="overflow:auto">
-        <table>
-          <thead><tr><th>Día</th><th>Fecha</th><th>Estado</th><th>Total venta</th><th>Efectivo</th><th>Yape</th><th>Caja inicial</th><th>Pedidos</th><th>Cerrado</th></tr></thead>
-          <tbody id="weekRows"></tbody>
-        </table>
-      </div>
-      <div class="note">Las ventas se leen de orders_cloud cuando existen pedidos. Si una fecha tiene montos cargados manualmente en daily_closings, esos montos tienen prioridad. Así puedes completar semanas en las que la moza trabajó en papel.</div>
-    </div>
+</details>
   </div>
 </div>
 
