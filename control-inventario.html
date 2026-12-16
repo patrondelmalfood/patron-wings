@@ -1039,10 +1039,10 @@
   <div class="note">
     <b>Reglas nuevas desde el día operativo 13/12/2026:</b><br>
     Papa prefrita: 4, 5 y 6 alitas = 170 g; 8 y 10 = 340 g; 15 = 510 g; 30 = 850 g. Otros platos individuales con papa = 170 g.<br>
-    Alitas: 14 piezas/kg. Carne burger: 140 g por unidad; nuggets: 10 por plato; queso: 25 g por lámina (estimado). Arroz: 1 kg = 6 porciones.<br>
+    Alitas: 14 piezas/kg. Carne burger: desde 14/12/2026, cada unidad pesa 75 g; nuggets: 10 por plato; queso: 25 g por lámina (estimado). Arroz: 1 kg = 6 porciones.<br>
     Papa antigua y nueva se controlan por separado. Ingreso rápido de papa prefrita: cantidad de bolsas de 2.5 kg. Conteo inicial: kg.<br>
     Las recetas incompletas (incluida papa de combos y torres sin confirmar) se señalan; no se descuentan cantidades desconocidas. No usar el reinicio destructivo de inventario.<br>
-    Las burgers descuentan papa + pan + carne; Pablo Escobar descuenta 2 carnes. También se controlan huevo, hot dog, chorizo y tocino cuando la receta los usa.<br>
+    Las burgers de carne descuentan 2 unidades de 75 g; Pablo Escobar descuenta 3. Crispy usa pechuga. También se controlan huevo, hot dog, chorizo y tocino cuando la receta los usa.<br>
     Platos del Cartel descuentan papa y presas broaster según su regla; El Capo además descuenta arroz/chaufa.<br><br>
     <b>Mayonesa y ketchup:</b> cada producto de comida descuenta 1 sachet de cada uno, excepto bebidas y extras excluidos.<br>
     <b>Tres formas:</b> 1) moza usa sistema → automático; 2) conservas comandas de papel → ingrésalas como pedidos y el consumo vuelve a ser automático; 3) no tienes detalle de comandas → usa consumo manual. No mezcles comanda y consumo manual en una misma fecha.<br>
@@ -1075,7 +1075,7 @@ const ENTRY_FIELDS = [
   // PRINCIPALES / PRODUCCIÓN
   ["potatoPrefritaKg","🍟 Papa prefrita (bolsa 2.5 kg)","kg"],
   ["potatoBags","Papa anterior 180 g (histórico)","bolsas"],
-  ["burgerMeat","🥩 Carnes de burger","unidades"],
+  ["burgerMeat","🥩 Carnes de burger","unidades de 75 g"],
   ["burgerBuns","🍞 Pan de hamburguesa","unidades"],
   ["wingsKg","🍗 Kilos de alitas","kg"],
   ["broasterPieces","🍗 Presas broaster","presas"],
@@ -1667,7 +1667,10 @@ function calculateConsumption(orders){
       if(NEW_DRINKS.has(id))result.drinks[name]=round2(n(result.drinks[name])+q);
       if(!NO_PLATE.has(id)){const plates=(PLATE_COUNTS[id]||1)*q;result.foodItems+=plates;add('mayoSachets',plates);add('ketchupSachets',plates);}
       if(!NEW_RECIPES[id]||PARTIAL.has(id))partial.add(name);
-      for(const [k,v] of Object.entries(NEW_RECIPES[id]||{}))add(k,v*q);
+      for(const [k,v] of Object.entries(NEW_RECIPES[id]||{})) {
+        const meat75 = {12:2,13:2,14:2,15:3,69:2,70:4,71:4};
+        add(k,(k==='burgerMeat' && date(order)>='2026-12-14' && Object.hasOwn(meat75,id) ? meat75[id] : v)*q);
+      }
       // Extra containers ordered as products are separate from automatic container charge.
       if(id===94)add('tapers',q);
     }
@@ -2360,7 +2363,7 @@ async function loadDetailedPurchases(dateKey, baselineDate, baselineAt){
  for(let offset=0;;offset+=500){
   const {data,error}=await supabaseClient.from("daily_purchases").select("id,date_key,created_at,qty,note").eq("source","quick_expense").gte("date_key",baselineDate==="0000-00-00"?"0001-01-01":baselineDate).lte("date_key",dateKey).order("id",{ascending:true}).range(offset,offset+499);
   if(error)throw error;
-  for(const row of data||[]){if(seen.has(row.id))continue;seen.add(row.id);if(!String(row.note||"").startsWith("PDM2:"))continue;if(baselineAt&&row.date_key===baselineDate&&isoMs(row.created_at)<isoMs(baselineAt))continue;let m;try{m=JSON.parse(row.note.slice(5));}catch{continue;}const amount=Number(row.qty)*Number(m.factor);if(!allowed.has(m.key)||!Number.isFinite(amount)||amount<=0)continue;entries.push({dateKey:row.date_key,entries:{[m.key]:amount}});}
+  for(const row of data||[]){if(seen.has(row.id))continue;seen.add(row.id);if(!String(row.note||"").startsWith("PDM2:"))continue;if(baselineAt&&row.date_key===baselineDate&&isoMs(row.created_at)<isoMs(baselineAt))continue;let m;try{m=JSON.parse(row.note.slice(5));}catch{continue;}const factor=m.key==="burgerMeat" && row.date_key>="2026-12-14" && Math.abs(Number(m.factor)-1/0.14)<0.000001 ? 1/0.075 : Number(m.factor);const amount=Number(row.qty)*factor;if(!allowed.has(m.key)||!Number.isFinite(amount)||amount<=0)continue;entries.push({dateKey:row.date_key,entries:{[m.key]:amount}});}
   if(!data||data.length<500)break;
  }return entries;
 }
