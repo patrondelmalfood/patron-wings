@@ -273,6 +273,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
         </div>
       </div>
 
+      <div class="result-box"><strong>Valoración y consumo de inventario (parcial)</strong><div id="valuationReport" class="note">Cargando...</div></div>
       <div class="result-box">
         <div class="result-line"><small>Ventas</small><b id="rSales">S/ 0.00</b></div>
         <div class="result-line"><small>Gastos totales</small><b id="rExpenses">S/ 0.00</b></div>
@@ -1129,6 +1130,8 @@ async function refresh(forceExpenses=false){
     renderPurchases(purchases);
     loadManualExpensesFromRows(purchases,forceExpenses);
     recalc();
+    await valuationReport(start,end,version);
+    if(version!==refreshVersion)return;
     ensureManualDateInSelectedWeek();
     renderManualHistory(orders,closings);
     await loadWeekSnapshotStatus();
@@ -1175,6 +1178,412 @@ if(!els.monthPicker.value){
 loadMonthlySummary();
 initRealtime();
 if(localStorage.getItem(SESSION_KEY)==="1")showApp();
+
+const VAL_PREFIX="INVENTORY_VALUATION_";
+const VAL_DEFAULTS={"wingsKg": 10.055555555555555, "burgerMeat": 1.3749999999999998, "burgerBuns": 0.625, "hotdog": 0.8571428571428571, "chorizo": 1.1, "tocino": 1.05, "swissCheeseKg": 26.0, "nuggetsUnits": 0.36272727272727273, "potatoPrefritaKg": 5.96, "riceKg": 3.8, "eggs": 0.4166666666666667, "wontonSheets": 0.15, "wrapTortillas": 1.5, "mayoBaseKg": 10.25, "mustardKg": 6.0, "gloriaMilk390": 3.6666666666666665, "chunoKg": 6.32, "flourKg": 4.32, "brownSugarKg": 3.3, "ajinomotoKg": 8.0, "pepperGr": 0.047200000000000006, "oysterSauceBottles": 13.0, "sesameOilBottles": 7.5, "paprikaGr": 0.02, "garlicPowderGr": 0.03, "oilBucket20L": 139.0, "massOil3L": 19.0, "water": 0.9583333333333334, "sodaHalfPlastic": 2.9583333333333335, "sodaOneL": 3.5833333333333335, "pepsiJumbo": 2.2083333333333335, "keroSabila": 2.2666666666666666, "gatorade": 1.0416666666666667, "tapers": 0.38, "bag16x19Packs": 4.2, "mayoSachets": 0.204, "ketchupSachets": 0.108, "napkinPacks": 15.0, "paperTowelPacks": 12.0, "paperManteca": 0.095, "detergentKg": 5.0, "bleachUnits": 2.3, "poettUnits": 3.3, "maracuyaOneL": 1.875};
+function valSignature(b){return JSON.stringify(Object.entries(b.entries||{}).sort(([a],[z])=>a.localeCompare(z)).map(([k,v])=>[k,Number(v)||0]));}
+function valId(b){return VAL_PREFIX+b.baselineDate;}
+async function valRead(client,b){if(!b?.baselineDate||b.baselineDate==="0000-00-00")return null;const r=await client.from("orders_cloud").select("data").eq("order_id",valId(b)).maybeSingle();if(r.error)throw r.error;const d=r.data?.data;return d?.signature===valSignature(b)&&String(d.baselineAt||"")===String(b.baselineAt||"")?d:null;}
+const VAL_ENGINE=(()=>{const ENTRY_FIELDS = [
+  // PRINCIPALES / PRODUCCIÓN
+  ["potatoPrefritaKg","🍟 Papa prefrita (bolsa 2.5 kg)","kg"],
+  ["potatoBags","Papa anterior 180 g (histórico)","bolsas"],
+  ["burgerMeat","🥩 Carnes de burger","unidades de 75 g"],
+  ["burgerBuns","🍞 Pan de hamburguesa","unidades"],
+  ["wingsKg","🍗 Kilos de alitas","kg"],
+  ["broasterPieces","🍗 Presas broaster","presas"],
+  ["riceKg","🍚 Arroz","kg"],
+  ["eggs","🥚 Huevos","unidades"],
+  ["hotdog","🌭 Hot dog","unidades"],
+  ["chorizo","🌭 Chorizo","unidades"],
+  ["tocino","🥓 Tocino","porciones"],
+  ["swissCheeseKg","🧀 Queso suizo","kg"],
+
+  // BASES / CONDIMENTOS / RECETAS
+  ["mayoBaseKg","🥫 Mayonesa base Macbel","kg"],
+  ["mustardKg","🟡 Mostaza Alpesa","kg"],
+  ["gloriaMilk390","🥛 Leche Gloria lata 390 g","latas"],
+  ["cornstarchKg","🌽 Maizena","kg"],
+  ["chunoKg","Chuño","kg"],
+  ["flourKg","🌾 Harina","kg"],
+  ["saltKg","🧂 Sal","kg"],
+  ["ajinomotoKg","🧂 Ajinomoto","kg"],
+  ["pepperGr","🌶️ Pimienta molida","gramos"],
+  ["garlicPowderGr","🧄 Ajo en polvo","gramos"],
+  ["paprikaGr","🌶️ Paprika en polvo","gramos"],
+  ["oreganoSachets","🌿 Orégano en polvo","sachets"],
+  ["whiteVinegarL","🍶 Vinagre blanco","litros"],
+  ["oysterSauceBottles","🥢 Salsa de ostión","botellas"],
+  ["sesameOilBottles","🥢 Aceite de ajonjolí","botellas"],
+  ["laurelMushroomPacks","🌿 Laurel y hongos","paquetes"],
+  ["brownSugarKg","🍚 Azúcar rubia","kg"],
+  ["sodaCrackerPacks","🍘 Galleta soda","paquetes"],
+
+  // BEBIDAS
+  ["sodaOneL","🥤 Gaseosa 1L","unidades"],
+  ["sodaGlass","🥤 Gaseosa vidrio mediana","unidades"],
+  ["sodaHalfPlastic","🥤 Gaseosa 600ml plástico","unidades"],
+  ["water","💧 Agua mineral","unidades"],
+  ["maracuyaOneL","🟡 Maracuyá 1L","unidades"],
+
+  ["nuggetsUnits", "Nuggets ARO", "unidades"],
+  ["wontonSheets", "Láminas de wantán", "unidades"],
+  ["breastKg", "Pechuga para crispy", "kg"],
+  ["patitasPieces", "Patitas broster", "piezas"],
+  ["breastPortions", "Pechuga a la plancha", "porciones"],
+  ["wrapTortillas", "Tortillas para wrap", "unidades"],
+  ["pepsiJumbo", "Pepsi Jumbo", "unidades"],
+  ["keroSabila", "Kero Sábila", "unidades"],
+  ["gatorade", "Gatorade", "unidades"],
+  ["guarana500", "Guaraná 500 ml", "unidades"],
+  ["paperManteca", "Papel manteca", "unidades"],
+
+  // EMPAQUES / CREMAS
+  ["tapers","🥡 Tapers / CT5 Pamolsa","unidades"],
+  ["bag16x19Packs","🛍️ Bolsa 16×19","paquetes"],
+  ["napkinPacks","🧻 Servilletas","paquetes"],
+  ["paperTowelPacks","🧻 Papel toalla","paquetes"],
+  ["mayoSachets","🧴 Mayonesa sachets","sachets"],
+  ["ketchupSachets","🍅 Ketchup sachets","sachets"],
+
+  // LIMPIEZA
+  ["detergentKg","🧴 Detergente","kg"],
+  ["bleachUnits","🧼 Lejía / Clorox","unidades"],
+  ["poettUnits","🧼 Poett","unidades"],
+
+  // ACEITES
+  ["oilBucket20L","🛢️ Balde aceite 20 L","baldes"],
+  ["massOil3L","🧴 Aceite MASS 3 L","botellas"]
+];
+
+const FOOD_EXCLUDED_IDS = [
+  29,30,31,32,35,37,38,42,44,45, // bebidas y vasos
+  39,40,41 // cremas extras
+];
+
+const CONSUMPTION_BY_ID = {
+  20:{potatoBags:1,wingsPieces:4},
+  1:{potatoBags:1,wingsPieces:5},
+  2:{potatoBags:1,wingsPieces:6},
+  21:{potatoBags:2,wingsPieces:8},
+  3:{potatoBags:3,wingsPieces:10},
+  4:{potatoBags:4,wingsPieces:15},
+  5:{potatoBags:7,wingsPieces:30},
+  6:{potatoBags:1,wingsPieces:4,ricePortions:1},
+  7:{potatoBags:1,wingsPieces:5,chorizo:1,hotdog:1},
+  8:{potatoBags:2,chorizo:1,hotdog:1,eggs:1},
+  9:{potatoBags:1,ricePortions:1},
+  64:{wingsPieces:1},
+
+  12:{potatoBags:1,burgerMeat:1,burgerBuns:1},
+  13:{potatoBags:1,burgerMeat:1,burgerBuns:1,eggs:1},
+  14:{potatoBags:1,burgerMeat:1,burgerBuns:1,chorizo:1,tocino:1},
+  15:{potatoBags:1,burgerMeat:2,burgerBuns:1,eggs:1,tocino:1},
+  16:{potatoBags:1,burgerMeat:1,burgerBuns:1},
+
+  60:{potatoBags:2,broasterPieces:2},
+  61:{potatoBags:2,broasterPieces:3},
+  62:{potatoBags:1,broasterPieces:2,ricePortions:1},
+  63:{potatoBags:2},
+  65:{broasterPieces:1},
+
+  23:{ricePortions:1},
+  24:{potatoBags:1},
+
+  30:{maracuyaOneL:1},
+  32:{water:1},
+  42:{sodaGlass:1},
+  35:{sodaHalfPlastic:1},
+  37:{sodaOneL:1}
+};
+
+const NAME_FALLBACK = [
+  ["4 alitas",{potatoBags:1,wingsPieces:4}],
+  ["5 alitas",{potatoBags:1,wingsPieces:5}],
+  ["6 alitas",{potatoBags:1,wingsPieces:6}],
+  ["8 alitas",{potatoBags:2,wingsPieces:8}],
+  ["10 alitas",{potatoBags:3,wingsPieces:10}],
+  ["15 alitas",{potatoBags:4,wingsPieces:15}],
+  ["30 alitas",{potatoBags:7,wingsPieces:30}],
+  ["chaufi alitas",{potatoBags:1,wingsPieces:4,ricePortions:1}],
+  ["salchi alitas",{potatoBags:1,wingsPieces:5}],
+  ["salchi mix",{potatoBags:2}],
+  ["golpe de la dea",{potatoBags:1,ricePortions:1}],
+  ["burger clasica",{potatoBags:1,burgerMeat:1,burgerBuns:1}],
+  ["burger royal",{potatoBags:1,burgerMeat:1,burgerBuns:1}],
+  ["burger premium",{potatoBags:1,burgerMeat:1,burgerBuns:1}],
+  ["burger pablo",{potatoBags:1,burgerMeat:2,burgerBuns:1}],
+  ["burger crispy",{potatoBags:1,burgerMeat:1,burgerBuns:1}],
+  ["sicario",{potatoBags:2,broasterPieces:2}],
+  ["plata o plomo",{potatoBags:2,broasterPieces:3}],
+  ["el capo",{potatoBags:1,broasterPieces:2,ricePortions:1}],
+  ["informante",{potatoBags:2}],
+  ["presa broaster extra",{broasterPieces:1}]
+];
+
+function n(v){
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+}
+
+function round2(x){
+  return Number(n(x).toFixed(2));
+}
+
+function fmt(x){
+  const y = n(x);
+  return Number.isInteger(y) ? String(y) : y.toFixed(2);
+}
+
+function humanDate(key){
+  if(!key) return "";
+  const [y,m,d] = String(key).split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function dateFromKey(key){
+  const [y,m,d] = String(key || todayKey()).split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+function isoMs(v){
+  if(!v) return 0;
+  const ms=Date.parse(v);
+  return Number.isFinite(ms) ? ms : 0;
+}
+function orderMomentMs(o){
+  return isoMs(o?.createdAt) || isoMs(o?.capturedAt) || isoMs(o?.updatedAt) || 0;
+}
+function isAfterInventoryBaseline(o, baselineAt){
+  if(!baselineAt) return true;
+  const t=orderMomentMs(o);
+  // If an old record has no usable timestamp, compare its date as a safe fallback.
+  if(!t){
+    const dk=String(o?.__rowDateKey || o?.dateKey || "");
+    const baseDate=String(baselineAt).slice(0,10);
+    return dk > baseDate;
+  }
+  return t >= isoMs(baselineAt);
+}
+
+function daysBetween(startKey, endKey){
+  if (!startKey || !endKey) return 0;
+  const a = dateFromKey(startKey);
+  const b = dateFromKey(endKey);
+  a.setHours(0,0,0,0);
+  b.setHours(0,0,0,0);
+  return Math.max(0, Math.floor((b - a) / 86400000) + 1);
+}
+
+function norm(s){
+  return String(s||"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[🔫💣👑🕶🔥🍔🧂🥤➕]/g,"")
+    .trim();
+}
+
+function emptyEntries(){
+  const o = {};
+  ENTRY_FIELDS.forEach(([k]) => o[k] = 0);
+  return o;
+}
+
+function addTo(obj,key,val){
+  obj[key] = round2(n(obj[key]) + n(val));
+}
+
+function addEntries(a,b){
+  const out = {...emptyEntries(), ...(a || {})};
+  ENTRY_FIELDS.forEach(([k]) => out[k] = round2(n(out[k]) + n((b || {})[k])));
+  return out;
+}
+
+function subtractEntries(a,b){
+  const out = {};
+  ENTRY_FIELDS.forEach(([k]) => out[k] = round2(n((a || {})[k]) - n((b || {})[k])));
+  return out;
+}
+
+function normalizeEntries(obj){
+  const out = emptyEntries();
+  ENTRY_FIELDS.forEach(([k]) => out[k] = n((obj || {})[k]));
+  return out;
+}
+
+function getRiceKgPerPortion(){return 1/6;}function getMap(item){
+  return CONSUMPTION_BY_ID[Number(item.id)] ||
+    (NAME_FALLBACK.find(([k]) => norm(item.name).includes(k)) || [])[1] ||
+    {};
+}
+
+function isFoodItem(item){
+  if (item?.customPaperItem) return false;
+  const id = Number(item.id);
+  if (FOOD_EXCLUDED_IDS.includes(id)) return false;
+  return true;
+}
+
+function calculateTapers(order){
+  const mode = norm(order.deliveryMode || "");
+  if (!(mode.includes("delivery") || mode.includes("recojo") || mode.includes("llevar"))) return 0;
+
+  let count = 0;
+  let extraWings = 0;
+
+  (order.items || []).forEach(e => {
+    if (e?.customPaperItem) return;
+    const id = Number(e.id);
+    const q = n(e.qty);
+
+    if ([29,30,31,32,35,37,38,42,44,45,39,40,41].includes(id)) return;
+
+    if (id === 64) {
+      extraWings += q;
+      return;
+    }
+
+    if (id === 21 || id === 3) count += 2 * q;
+    else if (id === 4) count += 3 * q;
+    else if (id === 5) count += 4 * q;
+    else count += q;
+  });
+
+  if (extraWings > 5) count += 1;
+
+  return count;
+}
+
+function isRealOrder(o){
+  const st = String(o?.status || "").toUpperCase();
+  if (!o || o.__type) return false;
+  if (st === "DAY_SETUP" || st === "INVENTORY" || st === "ANULADO") return false;
+  if (!Array.isArray(o.items)) return false;
+  return true;
+}
+
+function calculateConsumptionLegacy(orders){
+  const used = {};
+  const product = {};
+  const drinks = {};
+  let ventas = 0;
+  let total = 0;
+  let foodItems = 0;
+
+  const riceKgPerPortion = getRiceKgPerPortion();
+
+  orders.filter(isRealOrder).forEach(order => {
+    ventas++;
+    total += n(order.total);
+    addTo(used, "tapers", calculateTapers(order));
+
+    (order.items || []).forEach(item => {
+      const q = n(item.qty);
+      const name = item.name || "Producto";
+
+      product[name] = round2(n(product[name]) + q);
+
+      if (isFoodItem(item)) {
+        foodItems += q;
+        addTo(used, "mayoSachets", q);
+        addTo(used, "ketchupSachets", q);
+      }
+
+      const map = getMap(item);
+      Object.entries(map).forEach(([k,v]) => {
+        if (k === "ricePortions") {
+          addTo(used, "riceKg", n(v) * q * riceKgPerPortion);
+        } else {
+          addTo(used, k, n(v) * q);
+        }
+      });
+
+      if ([29,30,32,35,37,42].includes(Number(item.id))) {
+        drinks[name] = round2(n(drinks[name]) + q);
+      }
+    });
+  });
+
+  if (used.wingsPieces) {
+    used.wingsKg = round2(used.wingsPieces / 16);
+  }
+
+  return {used, product, drinks, ventas, total, foodItems};
+}
+
+
+// Reglas nuevas desde el día operativo indicado; no recalcular pedidos anteriores.
+const RECIPE_START = "2026-12-13";
+const CURRENT_MENU = [{"id": 96, "name": "Miércoles de Alitas 2x25", "price": 25.0}, {"id": 69, "name": "Jueves de Patas", "price": 30.0}, {"id": 70, "name": "Viernes de Pareja Burger", "price": 32.0}, {"id": 71, "name": "Combo Familiar", "price": 129.0}, {"id": 72, "name": "Combo Broaster Martes y Jueves", "price": 32.9}, {"id": 20, "name": "4 Alitas (1 salsa)", "price": 17.0}, {"id": 1, "name": "5 Alitas (1 salsa)", "price": 19.0}, {"id": 2, "name": "6 Alitas (2 salsas mixtas)", "price": 22.0}, {"id": 21, "name": "8 Alitas (2 salsas mixtas)", "price": 31.0}, {"id": 3, "name": "10 Alitas (2 salsas mixtas)", "price": 35.0}, {"id": 4, "name": "15 Alitas (3 salsas mixtas)", "price": 48.0}, {"id": 5, "name": "30 Alitas (3 salsas mixtas)", "price": 98.0}, {"id": 6, "name": "Chaufi Alitas - Montoya", "price": 21.0}, {"id": 7, "name": "Salchi Alitas - Popeye", "price": 23.0}, {"id": 8, "name": "Salchi Mix - Medellín", "price": 16.0}, {"id": 9, "name": "El Golpe de la DEA", "price": 20.0}, {"id": 76, "name": "4 Patitas Broster", "price": 13.0}, {"id": 77, "name": "6 Patitas Broster", "price": 16.0}, {"id": 12, "name": "Burger Clásica Ochoa", "price": 13.0}, {"id": 13, "name": "Burger Royal Gaviria", "price": 15.0}, {"id": 14, "name": "Burger Premium Ulloa", "price": 17.0}, {"id": 15, "name": "Burger Pablo Escobar", "price": 25.0}, {"id": 16, "name": "Burger Crispy Motoa", "price": 15.0}, {"id": 17, "name": "Wrap Crispy de Pollo", "price": 14.9}, {"id": 18, "name": "Wrap BBQ Chicken", "price": 15.9}, {"id": 19, "name": "Wrap Carne Búfalo", "price": 16.9}, {"id": 60, "name": "🔫 El Sicario", "price": 18.9}, {"id": 61, "name": "💣 Plata o Plomo", "price": 22.9}, {"id": 62, "name": "👑 El Capo", "price": 23.9}, {"id": 63, "name": "🕶 El Informante", "price": 17.9}, {"id": 66, "name": "Chaufa Medellín", "price": 14.0}, {"id": 67, "name": "Chaufi Lomo Saltado Ochoa", "price": 16.0}, {"id": 73, "name": "Torre Medellín", "price": 44.9}, {"id": 74, "name": "Torre Nápoles", "price": 61.9}, {"id": 75, "name": "Torre Cali", "price": 46.9}, {"id": 10, "name": "Tequeños (6 und, jamón y queso)", "price": 13.0}, {"id": 11, "name": "Porción de Nuggets", "price": 14.0}, {"id": 23, "name": "Porción de chaufa", "price": 7.0}, {"id": 24, "name": "Porción de papas", "price": 9.0}, {"id": 91, "name": "Porción de Chifle", "price": 6.0}, {"id": 25, "name": "Porción de ensalada", "price": 4.0}, {"id": 26, "name": "Porción de chorizo", "price": 5.0}, {"id": 27, "name": "Porción de hotdog", "price": 5.0}, {"id": 28, "name": "Huevo extra", "price": 3.0}, {"id": 64, "name": "Alita extra (1 pieza)", "price": 3.0}, {"id": 65, "name": "Presa broaster extra (1 und)", "price": 6.0}, {"id": 39, "name": "Ají adicional", "price": 1.0}, {"id": 40, "name": "Mayonesa adicional", "price": 1.0}, {"id": 41, "name": "Ketchup adicional", "price": 1.0}, {"id": 94, "name": "Táper extra", "price": 1.0}, {"id": 37, "name": "Gaseosa 1L Coca Cola / Inca Kola", "price": 9.0}, {"id": 35, "name": "Gaseosa 600ml Coca Cola / Inca Kola", "price": 4.5}, {"id": 92, "name": "Gaseosa Guaraná 500ml", "price": 3.0}, {"id": 42, "name": "Gaseosa vidrio 296ml Coca Cola / Inca Kola", "price": 2.5}, {"id": 31, "name": "Jarra de chicha 1L", "price": 10.0}, {"id": 30, "name": "Jarra de maracuyá 1L", "price": 10.0}, {"id": 45, "name": "Vaso de chicha", "price": 3.0}, {"id": 38, "name": "Vaso de hielo", "price": 3.0}, {"id": 44, "name": "Vaso de maracuyá", "price": 3.0}, {"id": 29, "name": "Limonada frozen 1L", "price": 10.0}, {"id": 32, "name": "Agua Mineral", "price": 2.5}, {"id": 97, "name": "Pepsi Jumbo", "price": 4.5}, {"id": 98, "name": "Kero Sábila", "price": 4.0}, {"id": 99, "name": "Gatorade", "price": 3.5}, {"id": 80, "name": "Caramel Coffee Frappé", "price": 12.0}, {"id": 81, "name": "Strawberry Dream Frappé", "price": 13.0}, {"id": 82, "name": "Oreo Cookies & Cream Frappé", "price": 14.0}, {"id": 83, "name": "Mojito", "price": 13.0}, {"id": 84, "name": "Caipiroska de Fresa", "price": 14.0}, {"id": 85, "name": "Lemon Whisky", "price": 12.0}, {"id": 86, "name": "Laguna Azul", "price": 13.0}, {"id": 87, "name": "Tinto de Verano", "price": 12.0}];
+const NEW_RECIPES = {"20": {"potatoPrefritaKg": 0.17, "wingsPieces": 4}, "1": {"potatoPrefritaKg": 0.17, "wingsPieces": 5}, "2": {"potatoPrefritaKg": 0.17, "wingsPieces": 6}, "21": {"potatoPrefritaKg": 0.34, "wingsPieces": 8}, "3": {"potatoPrefritaKg": 0.34, "wingsPieces": 10}, "4": {"potatoPrefritaKg": 0.51, "wingsPieces": 15}, "5": {"potatoPrefritaKg": 0.85, "wingsPieces": 30}, "6": {"potatoPrefritaKg": 0.17, "wingsPieces": 4, "ricePortions": 1, "eggs": 1}, "7": {"potatoPrefritaKg": 0.17, "wingsPieces": 5}, "8": {"potatoPrefritaKg": 0.17, "hotdog": 2, "chorizo": 1, "tocino": 1, "eggs": 1, "cheeseSlices": 1}, "9": {"potatoPrefritaKg": 0.17, "ricePortions": 1, "eggs": 1}, "64": {"wingsPieces": 1}, "65": {"broasterPieces": 1}, "10": {"potatoPrefritaKg": 0.17, "wontonSheets": 6}, "11": {"potatoPrefritaKg": 0.17, "nuggetsUnits": 10}, "12": {"potatoPrefritaKg": 0.17, "burgerMeat": 1, "burgerBuns": 1, "cheeseSlices": 1}, "13": {"potatoPrefritaKg": 0.17, "burgerMeat": 1, "burgerBuns": 1, "cheeseSlices": 1, "eggs": 1}, "14": {"potatoPrefritaKg": 0.17, "burgerMeat": 1, "burgerBuns": 1, "cheeseSlices": 1, "chorizo": 1, "tocino": 1}, "15": {"potatoPrefritaKg": 0.17, "burgerMeat": 2, "burgerBuns": 1, "cheeseSlices": 1, "eggs": 1, "tocino": 1}, "16": {"potatoPrefritaKg": 0.17, "breastKg": 0.2, "burgerBuns": 1, "cheeseSlices": 1}, "17": {"potatoPrefritaKg": 0.17, "breastKg": 0.2, "wrapTortillas": 1}, "18": {"potatoPrefritaKg": 0.17, "breastKg": 0.2, "wrapTortillas": 1, "cheeseSlices": 1}, "19": {"potatoPrefritaKg": 0.17, "wrapTortillas": 1, "cheeseSlices": 1}, "60": {"potatoPrefritaKg": 0.17, "broasterPieces": 2}, "61": {"potatoPrefritaKg": 0.17, "broasterPieces": 3}, "62": {"potatoPrefritaKg": 0.17, "broasterPieces": 2, "ricePortions": 1, "eggs": 1}, "63": {"potatoPrefritaKg": 0.17, "breastPortions": 1}, "66": {"potatoPrefritaKg": 0.17, "ricePortions": 1, "eggs": 1}, "67": {"potatoPrefritaKg": 0.17, "ricePortions": 1, "eggs": 1}, "76": {"potatoPrefritaKg": 0.17, "patitasPieces": 4}, "77": {"potatoPrefritaKg": 0.17, "patitasPieces": 6}, "96": {"potatoPrefritaKg": 0.34, "wingsPieces": 8}, "69": {"burgerMeat": 1, "burgerBuns": 1, "cheeseSlices": 1, "wingsPieces": 5}, "70": {"burgerMeat": 2, "burgerBuns": 2, "cheeseSlices": 2, "sodaOneL": 1}, "71": {"wingsPieces": 30, "burgerMeat": 2, "burgerBuns": 2, "cheeseSlices": 2, "sodaOneL": 1, "maracuyaOneL": 1}, "72": {"broasterPieces": 6}, "73": {"wingsPieces": 7, "wontonSheets": 7}, "74": {"wingsPieces": 10, "wontonSheets": 7}, "75": {"broasterPieces": 5, "wontonSheets": 7}, "23": {"ricePortions": 1, "eggs": 1}, "24": {"potatoPrefritaKg": 0.34}, "28": {"eggs": 1}, "30": {"maracuyaOneL": 1}, "32": {"water": 1}, "35": {"sodaHalfPlastic": 1}, "37": {"sodaOneL": 1}, "42": {"sodaGlass": 1}, "92": {"guarana500": 1}, "97": {"pepsiJumbo": 1}, "98": {"keroSabila": 1}, "99": {"gatorade": 1}, "94": {}, "40": {"mayoSachets": 1}, "41": {"ketchupSachets": 1}};
+const NEW_DRINKS = new Set([29,30,31,32,35,37,38,42,44,45,80,81,82,83,84,85,86,87,92,97,98,99]);
+const NO_PLATE = new Set([...NEW_DRINKS,39,40,41,64,65,94,28]);
+const PLATE_COUNTS = {96:2,69:2,70:2,71:3};
+const PARTIAL = new Set([6,7,8,9,10,12,13,14,15,16,17,18,19,23,25,26,27,29,31,38,39,44,45,66,67,69,70,71,72,73,74,75,91]);
+function recipeName(name){return norm(name).replace(/^[^a-z0-9]+/, '').replace(/\s+/g,' ').trim();}
+const MENU_NAME_IDS = new Map(CURRENT_MENU.map(x=>[recipeName(x.name),x.id]));
+
+function calculateConsumption(orders){
+  const unique=new Map(), missing=[];
+  for(const order of orders.filter(isRealOrder)){
+    const id=String(order.__rowOrderId||order.id||'');
+    if(id) unique.set(id,order); else missing.push(order);
+  }
+  const all=[...unique.values(),...missing];
+  const date=o=>String(o.__rowDateKey||o.dateKey||o.operationalDateKey||'');
+  const result=calculateConsumptionLegacy(all.filter(o=>date(o)<RECIPE_START));
+  const raw={}, partial=new Set();
+  const add=(k,v)=>{raw[k]=(raw[k]||0)+v;};
+  for(const order of all.filter(o=>date(o)>=RECIPE_START)){
+    result.ventas++;result.total+=n(order.total);
+    const fee=Number(order.tapersFee);
+    // The current menu charges S/1 per container; use the stored charge rather than old heuristics.
+    if(order.tapersFee!=null && Number.isFinite(fee)&&fee>=0) add('tapers',fee);
+    else {partial.add('Táperes: pedido sin cantidad/cobro');}
+    for(const item of order.items||[]){
+      const q=Number(item.qty), name=item.name||'Producto';
+      if(!Number.isFinite(q)||q<=0) continue;
+      result.product[name]=round2(n(result.product[name])+q);
+      if(item.customPaperItem){partial.add(name);continue;}
+      const id=MENU_NAME_IDS.get(recipeName(name));
+      if(id==null){partial.add(name);continue;}
+      if(NEW_DRINKS.has(id))result.drinks[name]=round2(n(result.drinks[name])+q);
+      if(!NO_PLATE.has(id)){const plates=(PLATE_COUNTS[id]||1)*q;result.foodItems+=plates;add('mayoSachets',plates);add('ketchupSachets',plates);}
+      if(!NEW_RECIPES[id]||PARTIAL.has(id))partial.add(name);
+      for(const [k,v] of Object.entries(NEW_RECIPES[id]||{})) {
+        const meat75 = {12:2,13:2,14:2,15:3,69:2,70:4,71:4};
+        add(k,(k==='burgerMeat' && date(order)>='2026-12-14' && Object.hasOwn(meat75,id) ? meat75[id] : v)*q);
+      }
+      // Extra containers ordered as products are separate from automatic container charge.
+      if(id===94)add('tapers',q);
+    }
+    if(n(order.rewardFreeWings)>0)partial.add('Alitas de premio: verificar si ya están incluidas en items');
+  }
+  raw.wingsKg=(raw.wingsPieces||0)/14;
+  raw.riceKg=(raw.ricePortions||0)/6;
+  raw.swissCheeseKg=(raw.cheeseSlices||0)*0.025;
+  delete raw.ricePortions;delete raw.cheeseSlices;
+  for(const [k,v] of Object.entries(raw))result.used[k]=round2(n(result.used[k])+v);
+  result.partialRecipes=[...partial];return result;
+}
+
+return {calculateConsumption,isRealOrder,ENTRY_FIELDS};})();
+
+async function valPages(make){const all=[];for(let at=0;;at+=500){const r=await make().range(at,at+499);if(r.error)throw r.error;all.push(...(r.data||[]));if((r.data||[]).length<500)return all;}}
+function valMeta(r){try{return String(r.note||"").startsWith("PDM2:")?JSON.parse(r.note.slice(5)):null;}catch{return null;}}
+async function valuationReport(start,end,version){const panel=document.getElementById("valuationReport");panel.textContent="Calculando consumo valorizado...";try{const base=await sb.from(ORDERS_TABLE).select("data").eq("order_id","INVENTORY_INITIAL_STOCK").maybeSingle();if(base.error)throw base.error;const b=base.data?.data;if(!b?.baselineDate||b.baselineDate<"2026-12-14"||start<b.baselineDate||b.baselineAt)throw Error("Disponible desde el inicio por día completo del inventario actual, no para fechas anteriores.");const v=await valRead(sb,b);if(!v)throw Error("Guarda primero la valoración inicial en Control de inventario.");const last=end<dateKey(new Date())?end:dateKey(new Date());if(last<start)throw Error("Semana futura.");const [orders,purchases]=await Promise.all([valPages(()=>sb.from(ORDERS_TABLE).select("order_id,date_key,status,data,updated_at").gte("date_key",b.baselineDate).lte("date_key",last).order("order_id")),valPages(()=>sb.from(PURCHASES_TABLE).select("*").gte("date_key",b.baselineDate).lte("date_key",last).order("id"))]);if(version!==refreshVersion)return;
+const fields=new Map(VAL_ENGINE.ENTRY_FIELDS.map(([k,n,u])=>[k,{name:n,unit:u}]));const stock={},value={},unknown={},costs={},missing=new Set(),partial=new Set();let cash=0,untracked=0,initialValue=0;
+for(const [k] of fields){stock[k]=Number(b.entries?.[k])||0;const c=Number(v.costs?.[k]);value[k]=stock[k]*(c>0?c:0);unknown[k]=stock[k]>0&&!(c>0);initialValue+=value[k];}
+const add=(k,q,c)=>{if(!fields.has(k)||!(q>0))return;if(!(c>0)||stock[k]<-1e-7)unknown[k]=true;stock[k]+=q;value[k]+=q*(c>0?c:0);};
+const use=(k,q,inWeek)=>{if(!fields.has(k)||!(q>0))return;const available=stock[k];if(unknown[k]||available+1e-7<q||available<=0){if(inWeek)missing.add(fields.get(k).name);unknown[k]=true;stock[k]-=q;return;}const cost=q*value[k]/available;stock[k]-=q;value[k]-=cost;if(inWeek)costs[k]=(costs[k]||0)+cost;if(Math.abs(stock[k])<1e-7){stock[k]=0;value[k]=0;unknown[k]=false;}};
+for(let d=dateFromKey(b.baselineDate);dateKey(d)<=last;d=addDays(d,1)){const k=dateKey(d),inWeek=k>=start;const day=orders.filter(r=>r.date_key===k);for(const row of purchases.filter(r=>r.date_key===k)){if(["weekly_expense","weekly_snapshot"].includes(row.source))continue;const m=valMeta(row),amount=Number(row.cost)||0;if(inWeek)cash+=amount;if(m?.noStock===true)continue;let f=Number(m?.factor);if(m?.key==="burgerMeat"&&Math.abs(f-1/0.14)<0.000001)f=1/0.075;const q=Number(row.qty)*f;if(row.source==="quick_expense"&&fields.has(m?.key)&&q>0){add(m.key,q,amount/q);}else if(inWeek){untracked+=amount;}}
+for(const r of day){if(["inventory_daily_entry","inventory_entry"].includes(r.data?.__type)){for(const [id,q] of Object.entries(r.data.entries||{}))add(id,Number(q),NaN);}}
+const actual=day.map(r=>({...r.data,status:r.status||r.data?.status,__rowOrderId:r.order_id,__rowDateKey:r.date_key})).filter(VAL_ENGINE.isRealOrder);const calc=VAL_ENGINE.calculateConsumption(actual);const used={...calc.used};if(!actual.length){for(const r of day.filter(x=>String(x.order_id).startsWith("INVENTORY_MANUAL_USAGE_"))){for(const [id,q] of Object.entries(r.data?.entries||{}))used[id]=(Number(used[id])||0)+(Number(q)||0);}}const prod=day.find(r=>r.data?.__type==="inventory_production");if(prod)for(const id of ["flourKg","chunoKg"])used[id]=Number(prod.data.entries?.[id])||0;for(const [id,q] of Object.entries(used))use(id,Number(q),inWeek);if(inWeek){for(const name of calc.partialRecipes||[])partial.add(name);if(actual.length&&!prod)partial.add("Harina y chuño: confirmar producción diaria");}}
+const known=Object.values(costs).reduce((a,c)=>a+c,0);const remain=Object.keys(stock).reduce((a,k)=>a+(!unknown[k]&&stock[k]>0?value[k]:0),0);if(version!==refreshVersion)return;
+const line=(label,amount)=>`<div class="result-line"><small>${esc(label)}</small><b>${money(amount)}</b></div>`;
+panel.innerHTML=line("Valor inicial con precios registrados",initialValue)+line("Compras pagadas de la semana",cash)+line("Consumo valorizado conocido",known)+line("Otros desembolsos sin receta / sin stock",untracked)+line("Stock restante valorizable",remain)+`<p class="note">Promedio ponderado por día (entradas antes de consumos). No duplica compras ya incluidas en el conteo. Los gastos sin stock se muestran separados. El resultado anterior del resumen sigue siendo flujo de compras, no utilidad neta. Consumo parcial: no incluye todas las recetas, mermas ni costos no registrados.</p>`+ (missing.size?`<p class="note">Sin costo fiable o stock insuficiente: ${esc([...missing].join(", "))}</p>`:"")+(partial.size?`<p class="note">Recetas/producción pendientes: ${esc([...partial].join(", "))}</p>`:"")+`<details><summary>Ver costo por insumo</summary>${Object.entries(costs).sort((a,b)=>b[1]-a[1]).map(([k,c])=>line(fields.get(k).name,c)).join("")||"Sin consumo valorizado."}</details>`;
+}catch(e){if(version===refreshVersion)panel.textContent="Valoración no disponible: "+(e.message||String(e));}}
 </script>
 </body>
 </html>
